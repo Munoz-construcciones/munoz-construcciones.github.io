@@ -221,6 +221,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .fab{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:var(--wa);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .fab svg{width:30px;height:30px;fill:#fff}
 .proto{background:#fff3cd;color:#6b4e00;font-size:13px;text-align:center;padding:6px 10px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -371,7 +372,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
             <div class="field"><label for="sup">Superficie (m²)</label><input id="sup" type="number" min="0" step="0.5" value="10"></div>
             <div class="field" id="fAltoM2"><label for="altoM2">Alto de la pared (m)</label><input id="altoM2" type="number" min="0" step="0.1" value="2.6"></div>
           </div>
-          <div class="hint" style="margin:-8px 0 14px">Si no sabés el alto, dejá 2,60 m, que es la altura más común.</div>
+          <div class="hint" id="hAltoM2" style="margin:-8px 0 14px">Si no sabés el alto, dejá 2,60 m, que es la altura más común.</div>
         </div>
         <div id="fAberturas">
           <div class="row2">
@@ -641,7 +642,10 @@ function calc(){
   } else if(t==='pvc'){
     const barb=$('pvcT').value==='barb';
     const nom=barb?'Tira PVC Barbieri 10 mm':'Tira PVC importado 7 mm';
-    const plan=planCorte(a,b,$('tiraL').value,0.20);
+    const porM2=MODO==='m2';
+    const plan=porM2?(()=>{const L=$('tiraL').value==='auto'?6:+$('tiraL').value;const tiras=area>0?C(area/(0.20*L)*1.08):0;
+      return {lineas:tiras?[{L,tiras,d:`Estimado por m², con un 8 % extra para cortes. Para saber cuántas piezas salen de cada tira, cargá el largo y el ancho`}]:[],m2:tiras*L*0.20,sobra:tiras*L-area/0.20}})()
+      :planCorte(a,b,$('tiraL').value,0.20);
     if(plan.error) out.push({q:0,u:'txt',n:'Revisá el largo de tira elegido',d:plan.error});
     plan.lineas.forEach(l=>add(l.tiras,'tiras',`${nom} de ${l.L} m`,l.d));
     add(+plan.m2.toFixed(2),'m²','Total de PVC',`Sobrante aprox.: ${fmt(+plan.sobra.toFixed(2))} m de tira`);
@@ -740,7 +744,7 @@ const PARED=['tabique','revest','steel','wpc','marmol'], TECHO=['cielo','pvc','d
 function setModo(m){MODO=m;$('modoMed').classList.toggle('on',m==='med');$('modoM2').classList.toggle('on',m==='m2');update()}
 function entrada(t){
   let a,b;
-  if(MODO==='m2'&&t!=='pvc'){
+  if(MODO==='m2'){
     const s=+$('sup').value||0;
     if(PARED.includes(t)){b=+$('altoM2').value||2.6;a=b>0?s/b:0;}
     else{a=b=Math.sqrt(s);}
@@ -773,11 +777,10 @@ function update(){
   $('l2').textContent=ceil?'Ancho del ambiente (m)':'Alto de la pared (m)';
   $('h1').textContent=t==='pvc'?'Las tiras se colocan una al lado de la otra en este sentido':ceil?'De pared a pared':'De punta a punta';
   $('h2').textContent=t==='pvc'?'Cada tira se corta a esta medida':ceil?'De pared a pared':'Del piso al techo';
-  if(t==='pvc'&&MODO==='m2'){MODO='med';}
-  $('fModo').hidden=t==='pvc';
+  $('fModo').hidden=false;
   $('modoMed').classList.toggle('on',MODO==='med');$('modoM2').classList.toggle('on',MODO==='m2');
   $('fMed').hidden=MODO==='m2'; $('fM2').hidden=MODO!=='m2';
-  $('fAltoM2').hidden=ceil;
+  $('fAltoM2').hidden=ceil;$('hAltoM2').hidden=ceil;
   $('fAberturas').hidden=ceil;
   const A=AYUDA[t]; $('helpIn').innerHTML=DIB[A.d]+'<ol>'+A.pasos.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+GLOSARIO;
   $('fPlaca').hidden=!['tabique','revest','cielo'].includes(t);
@@ -788,10 +791,10 @@ function update(){
   $('area').textContent=fmt(R.ab>0?R.neta:R.area)+' m²';
   const md=ceil?[`Ambiente de ${fmt(R.a)} × ${fmt(R.b)} m`,`Perímetro: ${fmt(2*(R.a+R.b))} ml`]:[`${fmt(R.a)} ml de pared`,`Alto ${fmt(R.b)} m`];
   if(R.ab>0) md.push(`Descontamos ${fmt(R.ab)} m² de aberturas`);
-  if(MODO==='m2'&&t!=='pvc') md.push(ceil?'Medidas estimadas a partir de los m²':'Largo estimado a partir de los m²');
+  if(MODO==='m2') md.push(ceil?'Medidas estimadas a partir de los m²':'Largo estimado a partir de los m²');
   $('medidas').innerHTML=md.map(x=>'<span>'+x+'</span>').join('');
   $('resBody').innerHTML=R.out.length?R.out.map(o=>`<tr${o.tot||(o.u==='m²'&&/^(Total|Superficie)/.test(o.n))?' class="tot"':''}><td>${o.n}${o.d?`<small>${o.d}</small>`:''}</td><td class="q">${o.u==='txt'?'A confirmar':o.u==='$'?'$ '+fmt(o.q):fmt(o.q)+' '+o.u}${o.pm?`<small class="pm">${fmt(+o.pm.toFixed(o.pm<1?2:1))} ${o.u} por m²</small>`:''}</td></tr>`).join(''):'<tr><td>Cargá las medidas para ver la lista.</td></tr>';
-  const linea=(MODO==='m2'&&t!=='pvc')?`${fmt(R.area)} m² (cargué la superficie)`:`${fmt(R.a)} × ${fmt(R.b)} m (${fmt(R.area)} m²)`;
+  const linea=(MODO==='m2')?`${fmt(R.area)} m² (cargué la superficie)`:`${fmt(R.a)} × ${fmt(R.b)} m (${fmt(R.area)} m²)`;
   const abm=R.ab>0?`\nPuertas: ${+$('puertas').value||0} · Ventanas: ${+$('ventanas').value||0} (superficie neta ${fmt(R.neta)} m²)`:'';
   const msg=`Hola Muñoz! Usé la calculadora de la web.\n${NOMBRE[t]}: ${linea}${abm}\n\n`+R.out.map(o=>`• ${o.u==='txt'?'A confirmar':o.u==='$'?'$ '+fmt(o.q):fmt(o.q)+' '+o.u} — ${o.n}${o.u==='tiras'?` (${o.d})`:''}${o.pm?` [${fmt(+o.pm.toFixed(o.pm<1?2:1))} ${o.u}/m²]`:''}`).join('\n')+`\n\n¿Me pasan presupuesto?`;
   $('waBtn').href='https://wa.me/5492364242318?text='+encodeURIComponent(msg);
