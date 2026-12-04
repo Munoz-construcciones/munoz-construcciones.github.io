@@ -191,7 +191,8 @@ const hoy=new Date();const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4
 const last=store.get('mz-presu-nro')||0;
 $('nro').value=String(last+1).padStart(4,'0');$('fecha').value=iso(hoy);
 const borr=store.get('mz-presu-borrador');
-if(borr&&!borr.listo){['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=borr[k]||'');if(borr.tipoP)$('tipoP').value=borr.tipoP;if(borr.formato)$('formato').value=borr.formato;$('totm').value=borr.totm||'';if(borr.nro)$('nro').value=borr.nro;items=borr.items||[]}
+/* Solo se recupera un borrador sin guardar hecho con esta versión; los de la versión anterior se descartan */
+if(borr&&borr.listo===false&&borr.nro){['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=borr[k]||'');if(borr.tipoP)$('tipoP').value=borr.tipoP;if(borr.formato)$('formato').value=borr.formato;$('totm').value=borr.totm||'';if(borr.nro)$('nro').value=borr.nro;items=borr.items||[]}
 if(!items.length)items=[{d:'',c:1,p:0}];
 
 let listo=false;
