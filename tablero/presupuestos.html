@@ -130,6 +130,12 @@ input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
     <label for="tipoP">¿Qué incluye el presupuesto?</label>
     <select id="tipoP"><option value="auto">Detectar según los ítems</option><option value="mat">Solo materiales</option><option value="obra">Materiales y obra (mano de obra)</option><option value="mo">Solo mano de obra</option></select>
     <div class="hint" id="tipoH"></div>
+    <label for="formato">¿Qué columnas muestra la hoja?</label>
+    <select id="formato"><option value="auto">Según el tipo de presupuesto</option><option value="det">Cantidad, precio por unidad y subtotal</option><option value="imp">Descripción e importe (sin cantidad ni precio unit.)</option><option value="desc">Solo descripción y el total</option></select>
+    <div class="hint" id="formH"></div>
+    <label for="totm">Total final (opcional)</label>
+    <input id="totm" inputmode="decimal" placeholder="Dejalo vacío para sumar los ítems">
+    <div class="hint" id="totH"></div>
     <label for="obs">Observaciones (opcional)</label>
     <textarea id="obs" rows="2" placeholder="Ej.: incluye material y mano de obra"></textarea>
     <label for="extra">Condición extra (opcional)</label>
@@ -150,7 +156,7 @@ input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
     <div class="sb">
       <div class="tt"><h2>Presupuesto</h2><div class="nro">N.º <b id="vNro"></b><br>Fecha: <b id="vFecha"></b><br>Válido hasta: <b id="vVence"></b></div></div>
       <div class="cli"><div><span>Cliente</span><b id="vCli"></b></div><div><span>Teléfono</span><b id="vTel"></b></div><div style="grid-column:1/-1"><span>Obra / dirección</span><b id="vObra"></b></div></div>
-      <table class="tb"><thead><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio unit.</th><th class="r">Subtotal</th></tr></thead><tbody id="vIt"></tbody></table>
+      <table class="tb"><thead id="vHead"><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio unit.</th><th class="r">Subtotal</th></tr></thead><tbody id="vIt"></tbody></table>
       <div class="tot"><div><span>TOTAL</span><b id="vTot"></b></div></div>
       <div class="obs" id="vObs"></div>
       <div class="cond"><h3>Condiciones</h3><ul id="vCond"></ul></div>
@@ -185,15 +191,25 @@ const hoy=new Date();const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4
 const last=store.get('mz-presu-nro')||0;
 $('nro').value=String(last+1).padStart(4,'0');$('fecha').value=iso(hoy);
 const borr=store.get('mz-presu-borrador');
-if(borr){['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=borr[k]||'');if(borr.tipoP)$('tipoP').value=borr.tipoP;items=borr.items||[]}
+if(borr&&!borr.listo){['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=borr[k]||'');if(borr.tipoP)$('tipoP').value=borr.tipoP;if(borr.formato)$('formato').value=borr.formato;$('totm').value=borr.totm||'';if(borr.nro)$('nro').value=borr.nro;items=borr.items||[]}
 if(!items.length)items=[{d:'',c:1,p:0}];
 
-function save(){store.set('mz-presu-borrador',{cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipoP:$('tipoP').value,items})}
+let listo=false;
+function save(){store.set('mz-presu-borrador',{nro:$('nro').value,cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipoP:$('tipoP').value,formato:$('formato').value,totm:$('totm').value,items,listo})}
 function vence(){const f=$('fecha').value;if(!f)return '';const d=new Date(f+'T12:00');d.setDate(d.getDate()+DIAS);return iso(d)}
 
+let formAnt=null;
 function renderItems(){
-  $('it').innerHTML='<tr><td class="ih">Descripción</td><td class="ih" style="width:64px">Cant.</td><td class="ih" style="width:110px">Precio unit.</td><td></td></tr>'+items.map((x,i)=>`<tr><td><input data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Descripción"></td><td><input data-i="${i}" data-k="c" value="${esc(x.c)}" inputmode="decimal" aria-label="Cantidad"></td><td><input data-i="${i}" data-k="p" value="${esc(x.p)}" inputmode="decimal" aria-label="Precio unitario"></td><td><button class="x" data-del="${i}" aria-label="Quitar ítem">×</button></td></tr>`).join('');
+  const f=formatoReal();
+  if(f!=='det'&&formAnt==='det'||f!=='det'&&formAnt===null)items.forEach(x=>{if(num(x.c)!==1&&String(x.p)!==''){x.p=Math.round(num(x.c)*num(x.p)*100)/100;x.c=1}});
+  formAnt=f;
+  const del=i=>`<td><button class="x" data-del="${i}" aria-label="Quitar ítem">×</button></td>`;
+  if(f==='det')$('it').innerHTML='<tr><td class="ih">Descripción</td><td class="ih" style="width:64px">Cant.</td><td class="ih" style="width:110px">Precio unit.</td><td></td></tr>'+items.map((x,i)=>`<tr><td><input data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Descripción"></td><td><input data-i="${i}" data-k="c" value="${esc(x.c)}" inputmode="decimal" aria-label="Cantidad"></td><td><input data-i="${i}" data-k="p" value="${esc(x.p)}" inputmode="decimal" aria-label="Precio unitario"></td>${del(i)}</tr>`).join('');
+  else $('it').innerHTML=`<tr><td class="ih">Descripción del trabajo</td><td class="ih" style="width:120px">Importe${f==='desc'?' (no se muestra)':''}</td><td></td></tr>`+items.map((x,i)=>`<tr><td><input data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Descripción"></td><td><input data-i="${i}" data-k="imp" value="${esc(x.p===0||x.p==='0'?'':x.p)}" inputmode="decimal" placeholder="Opcional" aria-label="Importe"></td>${del(i)}</tr>`).join('');
 }
+function formatoReal(){const f=$('formato').value;if(f!=='auto')return f;return tipoReal()==='mo'?'imp':'det'}
+function sumaItems(){return items.filter(x=>String(x.d).trim()).reduce((a,x)=>a+num(x.c)*num(x.p),0)}
+function totalFinal(){const m=$('totm').value.trim();return m?num(m):sumaItems()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const OBRA=/mano de obra|colocaci|instalaci|armado|montaje|ejecuci|\bobra\b|trabajo|servicio|terminaci|masillad|pintur/i;
 const GAR={mat:'Los materiales tienen nuestra garantía de 3 meses desde la entrega. Cubre el material fallado; no cubre daños por mal uso.',
@@ -213,19 +229,27 @@ function render(){
   $('vNro').textContent=$('nro').value;$('vFecha').textContent=fdate($('fecha').value);$('vVence').textContent=fdate(vence());
   $('vCli').textContent=$('cliente').value||'—';$('vTel').textContent=$('tel').value||'—';$('vObra').textContent=$('obra').value||'—';
   const ok=items.filter(x=>String(x.d).trim());
-  let tot=0;
-  $('vIt').innerHTML=ok.length?ok.map(x=>{const st=num(x.c)*num(x.p);tot+=st;return `<tr><td>${esc(x.d)}</td><td class="r">${esc(String(x.c))}</td><td class="r">${money(num(x.p))}</td><td class="r">${money(st)}</td></tr>`}).join(''):'<tr><td colspan="4" class="vacio">Subí un presupuesto o cargá los ítems a mano.</td></tr>';
-  $('vTot').textContent=money(tot);
+  const f=formatoReal(),nc={det:4,imp:2,desc:1}[f];
+  $('vHead').innerHTML='<tr><th>Descripción</th>'+(f==='det'?'<th class="r">Cant.</th><th class="r">Precio unit.</th><th class="r">Subtotal</th>':f==='imp'?'<th class="r">Importe</th>':'')+'</tr>';
+  $('vIt').innerHTML=ok.length?ok.map(x=>{const st=num(x.c)*num(x.p);return f==='det'?`<tr><td>${esc(x.d)}</td><td class="r">${esc(String(x.c))}</td><td class="r">${money(num(x.p))}</td><td class="r">${money(st)}</td></tr>`:f==='imp'?`<tr><td>${esc(x.d)}</td><td class="r">${st?money(st):''}</td></tr>`:`<tr><td>${esc(x.d)}</td></tr>`}).join(''):`<tr><td colspan="${nc}" class="vacio">Subí un presupuesto o cargá los ítems a mano.</td></tr>`;
+  const suma=sumaItems(),man=$('totm').value.trim();
+  $('vTot').textContent=money(totalFinal());
+  $('totH').textContent=man?`Suma de los ítems: ${money(suma)}. En la hoja va el total que escribiste.`:'';
+  $('formH').textContent=$('formato').value==='auto'?'Ahora: '+{det:'cantidad, precio por unidad y subtotal',imp:'descripción e importe',desc:'solo descripción y total'}[f]+'.':'';
   $('vObs').textContent=$('obs').value;
   $('tipoH').textContent=$('tipoP').value==='auto'?'Detectamos: '+TNOM[tipoReal()]+'. Si no es así, elegilo arriba.':'';
   $('vCond').innerHTML=conds().map(c=>`<li>${esc(c)}</li>`).join('');
   save();
 }
 
-$('it').addEventListener('input',e=>{const t=e.target;if(t.dataset.i){items[+t.dataset.i][t.dataset.k]=t.value;render()}});
+$('it').addEventListener('input',e=>{const t=e.target;if(t.dataset.i){const x=items[+t.dataset.i];if(t.dataset.k==='imp'){x.c=1;x.p=t.value}else x[t.dataset.k]=t.value;render()}});
 $('it').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){items.splice(+b.dataset.del,1);if(!items.length)items=[{d:'',c:1,p:0}];renderItems();render()}});
 $('add').onclick=()=>{items.push({d:'',c:1,p:0});renderItems();render();const ins=$('it').querySelectorAll('input[data-k=d]');ins[ins.length-1].focus()};
-['nro','fecha','cliente','tel','obra','obs','extra','tipoP'].forEach(id=>$(id).addEventListener('input',render));
+['nro','fecha','cliente','tel','obra','obs','extra','totm'].forEach(id=>$(id).addEventListener('input',()=>{listo=false;render()}));
+['tipoP','formato'].forEach(id=>$(id).addEventListener('input',()=>{listo=false;renderItems();render()}));
+$('it').addEventListener('input',()=>{listo=false});
+$('pega').addEventListener('input',()=>{archivo=null;if(listo){const t=$('pega').value;limpiar();$('pega').value=t;renderItems();render()}});
+$('it').addEventListener('change',()=>{if(formatoReal()!==formAnt){renderItems();render()}});
 $('manual').onclick=()=>{$('it').querySelector('input')?.focus()};
 
 /* ----- leer archivos ----- */
@@ -237,7 +261,8 @@ $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('on')};
 $('drop').ondragleave=()=>$('drop').classList.remove('on');
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');if(e.dataTransfer.files[0])elegir(e.dataTransfer.files[0])};
 $('file').onchange=e=>{if(e.target.files[0])elegir(e.target.files[0])};
-function elegir(f){archivo=f;$('drop').innerHTML='<b></b><br>Archivo cargado';$('drop').querySelector('b').textContent=f.name;$('leer').click()}
+function limpiar(){if(listo||HIST.some(h=>h.nro===$('nro').value.trim()))$('nro').value=siguiente();$('fecha').value=iso(new Date());['cliente','tel','obra','obs','extra','pega','totm'].forEach(k=>$(k).value='');$('tipoP').value='auto';$('formato').value='auto';formAnt=null;items=[{d:'',c:1,p:0}];listo=false;$('msg2').textContent='';$('visto').hidden=true}
+function elegir(f){limpiar();archivo=f;$('drop').innerHTML='<b></b><br>Archivo cargado';$('drop').querySelector('b').textContent=f.name;$('leer').click()}
 
 async function extraer(f){
   const n=f.name.toLowerCase();
@@ -384,7 +409,7 @@ $('leer').onclick=async()=>{
       if(!text.trim())throw {paso:archivo&&archivo.type.startsWith('image/')?'Las fotos no se pueden leer en esta versión. Subí el PDF, Word o Excel, o pegá el texto.':'No encontré texto en el archivo. Pegá el texto o cargá los ítems a mano.'};
       const L=leerLocal(text);
       if(!L.length){$('visto').hidden=false;$('vistoT').textContent=text.slice(0,3000);throw {paso:'No encontré renglones con cantidades. Abajo ves lo que se leyó: copiá lo que sirva o cargalo a mano.'}}
-      items=L;renderItems();render();$('visto').hidden=true;
+      items=L;formAnt=null;renderItems();render();$('visto').hidden=true;
       const sinP=items.filter(x=>!num(x.p)).length;
       msg(`Listo: ${items.length} ítems.${sinP?` ${sinP} quedaron sin precio: completalos.`:''} Revisá descripciones, cantidades y precios antes de descargar.`);
       $('leer').disabled=false;return;
@@ -410,7 +435,7 @@ ${text.trim()?'\nTEXTO DEL ARCHIVO:\n'+text.slice(0,18000):''}${images.length?'\
     items=data.items;
     if(data.cliente)$('cliente').value=data.cliente;if(data.telefono)$('tel').value=data.telefono;if(data.obra)$('obra').value=data.obra;if(data.observaciones)$('obs').value=data.observaciones;
     const TT={materiales:'mat',mano_de_obra:'mo',ambos:'obra'};if(TT[data.tipo])$('tipoP').value=TT[data.tipo];
-    renderItems();render();$('visto').hidden=true;
+    formAnt=null;renderItems();render();$('visto').hidden=true;
     const sinP=items.filter(x=>!num(x.p)).length;
     msg(`Listo: ${items.length} ítems.${sinP?` ${sinP} quedaron sin precio: completalos.`:''} Revisalos antes de descargar.`);
   }catch(e){msg(e&&e.paso?e.paso:e&&e.code==='rate_limited'?'Claude está ocupado. Probá de nuevo en un rato.':e&&e.code==='not_granted'?'No diste permiso para usar Claude. Podés cargar los ítems a mano.':'No pude leer el archivo ('+(e&&(e.message||e.code)||'error')+'). Probá pegando el texto.',1)}
@@ -436,8 +461,8 @@ $('pdf').onclick=async()=>{
   $('pdf').disabled=false;
 };
 $('copiar').onclick=async()=>{
-  const ok=items.filter(x=>String(x.d).trim());let tot=0;
-  const L=ok.map(x=>{const st=num(x.c)*num(x.p);tot+=st;return `• ${x.d} — ${x.c} × ${money(num(x.p))} = ${money(st)}`});
+  const ok=items.filter(x=>String(x.d).trim()),f=formatoReal(),tot=totalFinal();
+  const L=ok.map(x=>{const st=num(x.c)*num(x.p);return f==='det'?`• ${x.d} — ${x.c} × ${money(num(x.p))} = ${money(st)}`:f==='imp'&&st?`• ${x.d} — ${money(st)}`:`• ${x.d}`});
   const t=`MUÑOZ CONSTRUCCIÓN EN SECO\nPresupuesto N.º ${$('nro').value} · ${fdate($('fecha').value)}\nCliente: ${$('cliente').value||'—'}\nObra: ${$('obra').value||'—'}\n\n${L.join('\n')}\n\nTOTAL: ${money(tot)}\n${$('obs').value?'\n'+$('obs').value+'\n':''}\nCondiciones:\n${conds().map(c=>'- '+c).join('\n')}\n\nTel. 2364 242318 · 2364 313228`;
   try{await navigator.clipboard.writeText(t);$('msg2').textContent='Texto copiado: lo podés pegar en WhatsApp.'}catch(_){$('msg2').textContent='No se pudo copiar en esta vista.'}
 };
@@ -445,10 +470,10 @@ $('copiar').onclick=async()=>{
 /* ----- historial compartido ----- */
 let db=null,HIST=[];
 const totalDe=L=>L.filter(x=>String(x.d).trim()).reduce((a,x)=>a+num(x.c)*num(x.p),0);
-function datos(){return {nro:$('nro').value.trim(),fecha:$('fecha').value,vence:vence(),cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipo:tipoReal(),tipoSel:$('tipoP').value,items:items.filter(x=>String(x.d).trim()).map(x=>({d:String(x.d),c:x.c,p:x.p})),total:Math.round(totalDe(items)*100)/100,guardado:new Date().toISOString()}}
+function datos(){return {nro:$('nro').value.trim(),fecha:$('fecha').value,vence:vence(),cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipo:tipoReal(),tipoSel:$('tipoP').value,formato:$('formato').value,totalManual:$('totm').value.trim(),items:items.filter(x=>String(x.d).trim()).map(x=>({d:String(x.d),c:x.c,p:x.p})),total:Math.round(totalFinal()*100)/100,guardado:new Date().toISOString()}}
 function cargar(p,dup){
   $('nro').value=dup?siguiente():p.nro;$('fecha').value=dup?iso(new Date()):p.fecha;
-  ['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=p[k]||'');$('tipoP').value=p.tipoSel||'auto';
+  ['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=p[k]||'');$('tipoP').value=p.tipoSel||'auto';$('formato').value=p.formato||'auto';$('totm').value=p.totalManual||'';$('pega').value='';archivo=null;formAnt=null;listo=false;
   items=(p.items&&p.items.length?p.items:[{d:'',c:1,p:0}]).map(x=>({...x}));renderItems();render();
   $('msg2').textContent=dup?'Copia lista con número nuevo y fecha de hoy.':`Abriste el N.º ${p.nro}. Cambiá lo que necesites (cliente, ítems, precios) y tocá "Solo guardar" o "Guardar y descargar PDF": se actualiza el mismo número, sin duplicarlo.`;window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -456,6 +481,7 @@ function siguiente(){const m=Math.max(store.get('mz-presu-nro')||0,...HIST.map(h
 async function guardar(){
   const d=datos();if(!d.nro){$('msg2').textContent='Poné un número de presupuesto.';return false}
   if(!d.items.length){$('msg2').textContent='Cargá al menos un ítem antes de guardar.';return false}
+  listo=true;save();
   const n=parseInt(d.nro,10);if(n>(store.get('mz-presu-nro')||0))store.set('mz-presu-nro',n);
   if(!db){$('msg2').textContent='No se pudo guardar en el historial desde esta vista.';return true}
   try{await db.collection('presupuestos').doc(d.nro.replace(/[\/.#\[\]]/g,'-')).set(d);return true}
@@ -481,7 +507,7 @@ claude.use('db').then(d=>{db=d;if(!d){$('hmsg').textContent='El historial no est
     if(!window.__nroOk){window.__nroOk=true;const n=parseInt($('nro').value,10);const yaEsta=HIST.find(h=>parseInt(h.nro,10)===n);if(yaEsta&&!items.some(x=>String(x.d).trim()))$('nro').value=siguiente()}pintarHist()},err=>{clearTimeout(t);$('hmsg').textContent='No se pudo leer el historial ('+(err&&err.code||'error')+').'});
 }).catch(()=>{$('hmsg').textContent='El historial no está disponible en esta vista.'});
 $('guardar').onclick=async()=>{const ya=HIST.some(h=>h.nro===$('nro').value.trim());if(await guardar()&&db)$('msg2').textContent=ya?`Actualizado el N.º ${$('nro').value}.`:`Guardado en el historial como N.º ${$('nro').value}.`};
-$('nuevo').onclick=()=>{$('nro').value=siguiente();$('fecha').value=iso(new Date());['cliente','tel','obra','obs','extra','pega'].forEach(k=>$(k).value='');$('tipoP').value='auto';items=[{d:'',c:1,p:0}];archivo=null;$('drop').innerHTML='<b>Tocá para elegir un archivo</b><br>o arrastralo acá';renderItems();render();$('msg2').textContent='';msg('')};
+$('nuevo').onclick=()=>{limpiar();$('nro').value=siguiente();archivo=null;$('drop').innerHTML='<b>Tocá para elegir un archivo</b><br>o arrastralo acá';renderItems();render();$('msg2').textContent='';msg('')};
 function fit(){const w=$('box').clientWidth,k=Math.min(1,w/794);$('scaler').style.transform=k<1?`scale(${k})`:'';$('box').style.height=($('sheet').offsetHeight*k+8)+'px'}
 const ro=new ResizeObserver(fit);ro.observe($('box'));ro.observe($('sheet'));
 renderItems();render();fit();
