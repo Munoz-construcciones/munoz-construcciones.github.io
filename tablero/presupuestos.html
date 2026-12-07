@@ -275,7 +275,10 @@ async function extraer(f){
     const vistas=new Set();
     for(let p=1;p<=Math.min(pdf.numPages,4);p++){
       const inicio=text.length;const pg=await pdf.getPage(p);const tc=await pg.getTextContent();
-      let lastY=null,lastX=null;for(const it of tc.items){if(!it.str.trim()){continue}const y=it.transform?Math.round(it.transform[5]):null,x=it.transform?it.transform[4]:0;if(lastY!==null&&y!==null&&Math.abs(y-lastY)>3)text+='\n';else if(text&&!text.endsWith('\n'))text+=(lastX!==null&&x-lastX>18?'\t':' ');text+=it.str;lastY=y;lastX=x+(it.width||0)}
+      /* Ordenar por renglón (arriba a abajo) y dentro del renglón de izquierda a derecha: algunos PDF guardan los textos desordenados, por ejemplo cuando un código ocupa dos renglones */
+      const its=tc.items.filter(i=>i.str&&i.str.trim()&&i.transform);its.sort((a,b)=>b.transform[5]-a.transform[5]);const filas=[];for(const i of its){const y=i.transform[5];const f=filas.find(r=>Math.abs(r.y-y)<=3);if(f)f.it.push(i);else filas.push({y,it:[i]})}
+      const orden=filas.sort((a,b)=>b.y-a.y).flatMap(r=>{r.it.sort((a,b)=>a.transform[4]-b.transform[4]);return r.it.map(i=>Object.assign({},i,{transform:[0,0,0,0,i.transform[4],r.y]}))});
+      let lastY=null,lastX=null;for(const it of orden){if(!it.str.trim()){continue}const y=it.transform?Math.round(it.transform[5]):null,x=it.transform?it.transform[4]:0;if(lastY!==null&&y!==null&&Math.abs(y-lastY)>3)text+='\n';else if(text&&!text.endsWith('\n'))text+=(lastX!==null&&x-lastX>18?'\t':' ');text+=it.str;lastY=y;lastX=x+(it.width||0)}
       text+='\n';
       const pagTxt=text.slice(inicio).replace(/original|duplicado|triplicado/gi,'').replace(/\s+/g,' ').trim();if(vistas.has(pagTxt)){text=text.slice(0,inicio);continue}vistas.add(pagTxt);
       const vp=pg.getViewport({scale:1.5});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
@@ -334,7 +337,7 @@ function leerLocal0(text){
       const d=tok.slice(left.length,tok.length-right.length).join(' ').trim();
       if(d.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'').length<3)continue;
       const c=num(v.cant)||1;let pu=v.unit!==undefined?num(v.unit):0;if(v.total!==undefined&&num(v.total))pu=num(v.total)/c;
-      out.push({d,c,p:Math.round((pu||0)*10000)/10000});
+      out.push({d,c,p:Math.round((pu||0)*1e6)/1e6});
     }
     if(out.length)return out;
   }
