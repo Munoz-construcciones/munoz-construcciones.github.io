@@ -325,9 +325,35 @@ header{transition:box-shadow .3s}header.sombra{box-shadow:0 6px 18px rgba(0,0,0,
 .car-tabs button.on span{color:#ff8a52}
 @media(max-width:620px){.car-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.car-tabs button{flex:none}}
 @media(max-width:700px){.mat-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:10px}.mat-list::-webkit-scrollbar{display:none}.mat-list>*{flex:0 0 78%;scroll-snap-align:start}}
+/* zócalo de carruseles */
+.car{background:linear-gradient(135deg,#1e2629 0%,#283237 100%);border-radius:20px;padding:16px 18px 18px;border-top:4px solid var(--acc);box-shadow:0 18px 40px rgba(30,38,41,.18);margin-top:6px}
+.car-head{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c9ced4;font:600 13px Inter,sans-serif;margin:2px 2px 12px}
+.car-hint{display:flex;align-items:center;gap:8px}
+.car-hint svg{width:26px;height:26px;flex:none}
+.car-count{font:800 14px Archivo,sans-serif;color:#fff;white-space:nowrap}.car-count b{color:var(--acc);font-size:18px}
+.car .car-dots button{background:rgba(255,255,255,.28)}.car .car-dots button.on{background:var(--acc)}
+.car .car-btn{background:var(--acc);color:var(--dark)}.car .car-btn:hover{background:#fff}
+.car-bar{height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:6px 2px 12px}
+.car-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#ffb38f);border-radius:4px;transition:width .6s ease}
+.car .car-tabs button{background:transparent;border-color:rgba(255,255,255,.22);color:#e8ebee}
+.car .car-tabs button.on{background:var(--acc);border-color:var(--acc);color:var(--dark)}.car .car-tabs button.on span{color:var(--dark)}
+.car .card{border-color:transparent}
+@keyframes deslizar{0%,100%{transform:translateX(-4px)}50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:no-preference){.car-hint svg{animation:deslizar 1.6s ease-in-out infinite}}
+@media(max-width:620px){.car{padding:14px 12px 16px;border-radius:16px;margin-left:-8px;margin-right:-8px}}
+/* cinta que corre */
+.cinta{background:var(--acc);color:var(--dark);overflow:hidden;white-space:nowrap;padding:12px 0;border-top:1px solid #e85a1c;border-bottom:1px solid #e85a1c}
+.cinta-in{display:inline-flex;gap:0;will-change:transform}
+.cinta span{font:800 15px Archivo,sans-serif;letter-spacing:.02em;padding:0 22px;display:inline-flex;align-items:center;gap:22px}
+.cinta span:after{content:"";width:8px;height:8px;background:var(--dark);transform:rotate(45deg);display:inline-block}
+@keyframes cinta{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:no-preference){.cinta-in{animation:cinta 38s linear infinite}.cinta:hover .cinta-in{animation-play-state:paused}}
+/* barra de avance de lectura */
+#avance{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--acc);transform-origin:0 50%;transform:scaleX(0);z-index:50;pointer-events:none}
 </style>
 </head>
 <body>
+<div id="avance"></div>
 <header>
   <div class="wrap hbar">
     <a class="logo" href="#inicio" aria-label="Muñoz Construcción en Seco">
@@ -389,6 +415,8 @@ header{transition:box-shadow .3s}header.sombra{box-shadow:0 6px 18px rgba(0,0,0,
     <div class="dif-i"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#1e2629"/><text x="32" y="38" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="20" fill="#fc6320">15</text><text x="32" y="49" text-anchor="middle" font-family="Inter,sans-serif" font-size="7.5" fill="#fff">AÑOS</text></svg><div><b>15 años en Junín</b><span>Construyendo en seco en la ciudad y la zona</span></div></div>
   </div>
 </section>
+
+<div class="cinta" aria-label="Lo que ofrecemos"><div class="cinta-in"><span>Envío gratis hasta 60 km de Junín</span><span>3 meses de garantía</span><span>Knauf · Barbieri · Anclaflex</span><span>Steel frame</span><span>Cielorrasos de PVC y de placa</span><span>Calculá tu obra online y gratis</span><span>Abrimos en breve en Ángela Di Natale de Fulgenzi 56</span><span aria-hidden="true">Envío gratis hasta 60 km de Junín</span><span aria-hidden="true">3 meses de garantía</span><span aria-hidden="true">Knauf · Barbieri · Anclaflex</span><span aria-hidden="true">Steel frame</span><span aria-hidden="true">Cielorrasos de PVC y de placa</span><span aria-hidden="true">Calculá tu obra online y gratis</span><span aria-hidden="true">Abrimos en breve en Ángela Di Natale de Fulgenzi 56</span></div></div>
 <section id="servicios">
   <div class="wrap">
     <div class="kicker">Servicios</div>
@@ -1039,12 +1067,15 @@ document.querySelectorAll('[data-car]').forEach(function(tr){
   function idx(){return Math.round(tr.scrollLeft/paso())}
   function ir(i){var max=it.length-vis();if(i>max)i=0;if(i<0)i=max;tr.scrollTo({left:i*paso(),behavior:'smooth'})}
   var tb=null;if(tabs){tb=document.createElement('div');tb.className='car-tabs';tabs.forEach(function(l,i){var b=document.createElement('button');b.type='button';b.innerHTML='<span>'+(i+1)+'</span>'+l;b.onclick=function(){parar();ir(i)};tb.appendChild(b)});box.insertBefore(tb,tr)}
+  var hd=document.createElement('div');hd.className='car-head';hd.innerHTML='<span class="car-hint"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 15V7.5a2 2 0 0 1 4 0V14l6.2 1.3a3 3 0 0 1 2.3 3.3l-.8 6.4H13.5l-4.8-6a2 2 0 0 1 3-2.6l.3.3" fill="none" stroke="#fc6320" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 6h6M6 3l3 3-3 3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'+(matchMedia('(hover:none)').matches?'Deslizá con el dedo para ver más':'Usá las flechas o deslizá para ver más')+'</span><span class="car-count"><b>1</b> de '+it.length+'</span>';
+  box.insertBefore(hd,box.firstChild);var cnt=hd.querySelector('b');
+  var bar=document.createElement('div');bar.className='car-bar';bar.innerHTML='<i></i>';var bi=bar.firstChild;
   var nav=document.createElement('div');nav.className='car-nav';
   nav.innerHTML='<button type="button" class="car-btn" aria-label="Anterior">&#8592;</button><div class="car-dots"></div><button type="button" class="car-btn" aria-label="Siguiente">&#8594;</button>';
-  box.appendChild(nav);var dots=nav.querySelector('.car-dots');
+  box.appendChild(bar);box.appendChild(nav);var dots=nav.querySelector('.car-dots');
   nav.firstChild.onclick=function(){parar();ir(idx()-1)};nav.lastChild.onclick=function(){parar();ir(idx()+1)};
   function armar(){dots.innerHTML='';var k=it.length-vis()+1;for(var i=0;i<k;i++){(function(i){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Ir a '+(i+1));d.onclick=function(){parar();ir(i)};dots.appendChild(d)})(i)}marcar()}
-  function marcar(){var i=idx(),v=vis();[].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===i)});if(tb)[].forEach.call(tb.children,function(b,j){b.classList.toggle('on',j===i)});it.forEach(function(e,j){var l=j<i||j>=i+v;e.classList.toggle('lejos',l);if(!l)e.classList.add('in')})}
+  function marcar(){var i=idx(),v=vis();[].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===i)});if(tb)[].forEach.call(tb.children,function(b,j){b.classList.toggle('on',j===i)});var pg=Math.max(1,it.length-v+1);cnt.textContent=v>1?(i+1)+'–'+Math.min(i+v,it.length):(i+1);bi.style.width=((Math.min(i,pg-1)+1)/pg*100)+'%';it.forEach(function(e,j){var l=j<i||j>=i+v;e.classList.toggle('lejos',l);if(!l)e.classList.add('in')})}
   var tm;tr.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(marcar,60)},{passive:true});
   addEventListener('resize',armar);armar();
   var timer=null,visible=false,quieto=false;
@@ -1057,6 +1088,10 @@ document.querySelectorAll('[data-car]').forEach(function(tr){
     new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible)arrancar();else{clearInterval(timer);timer=null}},{threshold:.4}).observe(box);
   }
 });
+</script>
+<script>
+(function(){var a=document.getElementById('avance');function f(){var h=document.documentElement.scrollHeight-innerHeight;a.style.transform='scaleX('+(h>0?scrollY/h:0)+')'}addEventListener('scroll',f,{passive:true});f();
+var n=document.querySelector('.dif-i svg text');if(n&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){n.textContent='0';new IntersectionObserver(function(e,o){if(!e[0].isIntersecting)return;o.disconnect();var s=performance.now();(function paso(t){var k=Math.min(1,(t-s)/1200);n.textContent=Math.round(15*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(paso)})(s)}).observe(n.closest('.dif-i'))}})();
 </script>
 </body>
 </html>
