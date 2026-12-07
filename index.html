@@ -303,6 +303,28 @@ header{transition:box-shadow .3s}header.sombra{box-shadow:0 6px 18px rgba(0,0,0,
   .camion .rd{transform-box:fill-box;transform-origin:center;animation:rueda 1s linear infinite}
   .camion .vt>*{animation:viento 1.2s linear infinite}.camion .vt>*:nth-child(2){animation-delay:.4s}
 }
+/* carruseles */
+.car{position:relative}
+.car-track{display:flex!important;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 14px;grid-template-columns:none!important}
+.car-track::-webkit-scrollbar{display:none}
+.car-track>*{flex:0 0 calc((100% - 18px*(var(--n,3) - 1))/var(--n,3));scroll-snap-align:start;min-width:0;transition:opacity .45s ease,transform .45s ease,box-shadow .25s}
+.car-track>.lejos{opacity:.45;transform:scale(.96)}
+.car-track .foto{aspect-ratio:4/3}
+@media(max-width:900px){.car-track>*{flex-basis:calc((100% - 18px)/2)}.car[data-n="1"] .car-track>*{flex-basis:100%}}
+@media(max-width:620px){.car-track>*,.car[data-n="1"] .car-track>*{flex-basis:86%}}
+.car-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
+.car-btn{width:44px;height:44px;border-radius:50%;border:none;background:var(--dark);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s}
+.car-btn:hover{background:var(--acc);transform:scale(1.08)}
+.car-dots{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.car-dots button{width:9px;height:9px;border-radius:99px;border:none;background:#c9ccd0;cursor:pointer;padding:0;transition:width .35s,background .35s}
+.car-dots button.on{width:28px;background:var(--acc)}
+.car-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.car-tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 16px;font:600 14px Inter,sans-serif;color:var(--ink);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.car-tabs button.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.car-tabs button span{color:var(--acc);font-weight:800;margin-right:6px}
+.car-tabs button.on span{color:#ff8a52}
+@media(max-width:620px){.car-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.car-tabs button{flex:none}}
+@media(max-width:700px){.mat-list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:10px}.mat-list::-webkit-scrollbar{display:none}.mat-list>*{flex:0 0 78%;scroll-snap-align:start}}
 </style>
 </head>
 <body>
@@ -372,7 +394,7 @@ header{transition:box-shadow .3s}header.sombra{box-shadow:0 6px 18px rgba(0,0,0,
     <div class="kicker">Servicios</div>
     <h2>Lo que imaginás para tu casa, sin romper toda la casa</h2>
     <p class="lead">Un ambiente más, un techo impecable o una habitación nueva. Lo hace nuestro equipo y te lo dejamos listo para pintar.</p>
-    <div class="grid g3">
+    <div class="grid g3" data-car="3" data-auto="5000">
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18"/></svg></div><h3>¿Necesitás un cuarto más?</h3><p>Dividimos ambientes en días, no en meses. Con placa resistente a la humedad para baños y cocinas.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 6v3M21 6v3M6 9h12"/><path d="M8 13h8M10 17h4"/></svg></div><h3>Techos lisos, sin grietas ni manchas</h3><p>Cielorrasos de placa o desmontables, con buñas y terminaciones que se notan.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8M12 21v-8M17 21v-8M3 13h18"/></svg></div><h3>Ampliá sin ladrillos</h3><p>Habitaciones, quinchos y casas completas en steel frame, con estructura de acero galvanizado.</p></div>
@@ -514,7 +536,7 @@ header{transition:box-shadow .3s}header.sombra{box-shadow:0 6px 18px rgba(0,0,0,
     <div class="kicker">Obras realizadas</div>
     <h2>De la estructura a la fachada: así trabajamos</h2>
     <p class="lead">Una vivienda en steel frame hecha por nuestro equipo, etapa por etapa. Tocá cada foto para verla completa.</p>
-    <div class="gal">
+    <div class="gal" data-car="3" data-auto="4000">
       <figure class="foto" onclick="verFoto(0)"><img src="img/ccc651ff.webp" alt="Estructura de perfiles de acero galvanizado" loading="lazy"><figcaption><span>Paso 1 · Estructura</span>Estructura de perfiles de acero galvanizado</figcaption></figure>
       <figure class="foto" onclick="verFoto(1)"><img src="img/96f683f4.webp" alt="Entrepiso y muros con placa OSB" loading="lazy"><figcaption><span>Paso 2 · Placas OSB</span>Entrepiso y muros con placa OSB</figcaption></figure>
       <figure class="foto" onclick="verFoto(2)"><img src="img/f6a38874.webp" alt="Vivienda cerrada con OSB" loading="lazy"><figcaption><span>Paso 2 · Placas OSB</span>Vivienda cerrada con OSB</figcaption></figure>
@@ -533,8 +555,8 @@ header{transition:box-shadow .3s}header.sombra{box-shadow:0 6px 18px rgba(0,0,0,
   <div class="wrap">
     <div class="kicker">Consejos Muñoz</div>
     <h2>Antes de comprar, mirá esto: lo que nadie te explica</h2>
-    <p class="lead">Cuatro errores que vemos todas las semanas en el mostrador y en las obras. Te los contamos simple, para que gastes una sola vez.</p>
-    <div class="tips">
+    <p class="lead">Cuatro errores que vemos todas las semanas en el mostrador y en las obras. Deslizá o tocá cada tema: te lo contamos simple, para que gastes una sola vez.</p>
+    <div class="tips" data-car="1" data-tabs="Humedad|Placa verde|PVC exterior|Steel frame">
       <article class="tip">
         <div class="tip-vis"><video controls playsinline preload="none" poster="media/reel-humedad.jpg" src="media/reel-humedad.mp4" aria-label="Video: cómo resolvemos una pared con humedad"></video></div>
         <div class="tip-txt">
@@ -1005,6 +1027,36 @@ var vis=new Set();var o=new IntersectionObserver(function(es){es.forEach(functio
   els.forEach(function(e){io.observe(e)});
   setTimeout(function(){els.forEach(function(e){if(e.getBoundingClientRect().top<innerHeight)e.classList.add('in')})},300);
 })();
+</script>
+<script>
+document.querySelectorAll('[data-car]').forEach(function(tr){
+  var n=+tr.dataset.car,auto=+tr.dataset.auto||0,tabs=tr.dataset.tabs?tr.dataset.tabs.split('|'):null;
+  var box=document.createElement('div');box.className='car';box.dataset.n=n;tr.parentNode.insertBefore(box,tr);box.appendChild(tr);
+  tr.classList.add('car-track');tr.style.setProperty('--n',n);
+  var it=[].slice.call(tr.children);it.forEach(function(e){e.classList.remove('rv');e.style.removeProperty('--d')});
+  function vis(){var w=it[0].getBoundingClientRect().width;return Math.max(1,Math.round((tr.clientWidth+18)/(w+18)))}
+  function paso(){return it[0].getBoundingClientRect().width+18}
+  function idx(){return Math.round(tr.scrollLeft/paso())}
+  function ir(i){var max=it.length-vis();if(i>max)i=0;if(i<0)i=max;tr.scrollTo({left:i*paso(),behavior:'smooth'})}
+  var tb=null;if(tabs){tb=document.createElement('div');tb.className='car-tabs';tabs.forEach(function(l,i){var b=document.createElement('button');b.type='button';b.innerHTML='<span>'+(i+1)+'</span>'+l;b.onclick=function(){parar();ir(i)};tb.appendChild(b)});box.insertBefore(tb,tr)}
+  var nav=document.createElement('div');nav.className='car-nav';
+  nav.innerHTML='<button type="button" class="car-btn" aria-label="Anterior">&#8592;</button><div class="car-dots"></div><button type="button" class="car-btn" aria-label="Siguiente">&#8594;</button>';
+  box.appendChild(nav);var dots=nav.querySelector('.car-dots');
+  nav.firstChild.onclick=function(){parar();ir(idx()-1)};nav.lastChild.onclick=function(){parar();ir(idx()+1)};
+  function armar(){dots.innerHTML='';var k=it.length-vis()+1;for(var i=0;i<k;i++){(function(i){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Ir a '+(i+1));d.onclick=function(){parar();ir(i)};dots.appendChild(d)})(i)}marcar()}
+  function marcar(){var i=idx(),v=vis();[].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===i)});if(tb)[].forEach.call(tb.children,function(b,j){b.classList.toggle('on',j===i)});it.forEach(function(e,j){var l=j<i||j>=i+v;e.classList.toggle('lejos',l);if(!l)e.classList.add('in')})}
+  var tm;tr.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(marcar,60)},{passive:true});
+  addEventListener('resize',armar);armar();
+  var timer=null,visible=false,quieto=false;
+  function parar(){quieto=true;clearInterval(timer);timer=null}
+  if(auto&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    ['pointerdown','touchstart','wheel'].forEach(function(ev){tr.addEventListener(ev,parar,{passive:true})});
+    box.addEventListener('mouseenter',function(){clearInterval(timer);timer=null});
+    box.addEventListener('mouseleave',function(){arrancar()});
+    function arrancar(){if(!quieto&&visible&&!timer)timer=setInterval(function(){ir(idx()+1)},auto)}
+    new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible)arrancar();else{clearInterval(timer);timer=null}},{threshold:.4}).observe(box);
+  }
+});
 </script>
 </body>
 </html>
