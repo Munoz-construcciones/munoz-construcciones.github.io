@@ -45,9 +45,9 @@ input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .msg{font-size:14px;margin-top:10px;color:var(--ink2)}.msg.err{color:#c0392b}
 .items{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
-.items td{padding:3px 2px;vertical-align:top}
+.items td{padding:3px 2px;vertical-align:top}.items td:first-child{width:100%}.items input[data-k=c]{width:58px}.items input[data-k=p]{width:100px}.items input[data-k=imp]{width:118px}
 .items input{padding:7px 6px;font-size:14px}
-.items .x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;width:32px;height:36px}
+.items .x,#it .gt .x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;width:32px;height:36px}
 .ih{font:600 12px Inter;color:var(--mut)}
 /* hoja */
 .sheetbox{overflow:hidden;padding-bottom:8px}#scaler{transform-origin:top left;width:794px}
@@ -77,6 +77,17 @@ input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 .cond ul{margin:0;padding-left:18px;font-size:12px;color:#3a4048}
 .cond li{margin-bottom:4px}
 .pie{background:#f6f5f2;border-top:3px solid #fc6320;padding:12px 40px;font-size:11px;color:#3a4048;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h3.sub{font:800 14px Archivo;color:var(--ink);margin:20px 0 2px;padding-top:14px;border-top:1px solid var(--line)}h3.sub:first-of-type{margin-top:4px;padding-top:0;border-top:0}
+#it .gt{margin-top:16px;padding-top:12px;border-top:2px dashed var(--line)}#it .gt:first-child{margin-top:4px;padding-top:0;border-top:0}#it .gt input{font:700 15px Archivo;border-color:var(--acc)}
+#it .ab{margin:4px 0 8px}#it .ab button{min-height:36px;padding:6px 10px;font-size:13px}
+.grpH{font:800 17px Archivo;color:#1e2629;margin:22px 0 8px;padding:8px 12px;background:#f6f5f2;border-left:5px solid #fc6320}.grpH:first-child{margin-top:0}.grpH small{font:600 11px Inter;color:#d94f12;display:block;letter-spacing:.06em;text-transform:uppercase}
+.gtot{display:flex;justify-content:flex-end;margin-top:8px;font:800 14px Archivo}.gtot span{font:600 12px Inter;color:#3a4048;margin-right:10px;align-self:center}
+.resu{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}.resu th{background:#1e2629;color:#fff;text-align:left;padding:8px 10px;font:700 11.5px Archivo}.resu td{padding:9px 10px;border-bottom:1px solid #e3e5e8}.resu td.r{text-align:right;font:800 14px Archivo;white-space:nowrap}
+.secH{font:800 13px Archivo;letter-spacing:.06em;text-transform:uppercase;color:#d94f12;margin:18px 0 6px;display:flex;align-items:center;gap:8px}.secH:first-child{margin-top:0}.secH::after{content:"";flex:1;height:2px;background:#fc6320;opacity:.35}
+.subt td{font-weight:700;border-bottom:0;padding-top:6px}
+.inc{font:600 12.5px Inter;color:#d94f12;margin-top:4px}
+#it .gh{font:800 13px Archivo;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+.items .mv{background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink2);font-size:16px;cursor:pointer;width:32px;height:36px;padding:0}
 .vacio{color:#69707a;font-style:italic;padding:16px 10px}
 .hint{font-size:12.5px;color:var(--mut);margin-top:4px}
 .hist{max-width:1400px;margin:0 auto 40px;padding:0 max(4vw,16px)}
@@ -115,6 +126,7 @@ input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
 
   <div class="card">
     <h2><span class="n">2</span>Revisá los datos</h2>
+    <h3 class="sub">Cliente</h3>
     <div class="row2">
       <div><label for="nro">N.º de presupuesto</label><input id="nro"></div>
       <div><label for="fecha">Fecha</label><input id="fecha" type="date"></div>
@@ -124,20 +136,27 @@ input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
       <div><label for="tel">Teléfono del cliente</label><input id="tel"></div>
       <div><label for="obra">Obra / dirección</label><input id="obra"></div>
     </div>
-    <label>Ítems</label>
-    <table class="items"><tbody id="it"></tbody></table>
-    <div class="btns"><button class="btn g" id="add">+ Agregar ítem</button></div>
-    <label for="tipoP">¿Qué incluye el presupuesto?</label>
-    <select id="tipoP"><option value="auto">Detectar según los ítems</option><option value="mat">Solo materiales</option><option value="obra">Materiales y obra (mano de obra)</option><option value="mo">Solo mano de obra</option></select>
+
+    <h3 class="sub">Qué se presupuesta</h3>
+    <label for="tipoP">¿Qué incluye?</label>
+    <select id="tipoP"><option value="mat">Solo materiales</option><option value="mo">Solo mano de obra</option><option value="obra">Materiales y mano de obra</option></select>
+    <label for="modo">¿Cómo se arma?</label>
+    <select id="modo"><option value="uno">Un solo presupuesto</option><option value="partes">Dividido en partes con título (se suman en un total)</option><option value="opc">Comparativa de opciones (cada opción con su total)</option></select>
+    <div class="hint" id="modoH"></div>
+
+    <h3 class="sub">Ítems</h3>
     <div class="hint" id="tipoH"></div>
-    <label for="formato">¿Qué columnas muestra la hoja?</label>
-    <select id="formato"><option value="auto">Según el tipo de presupuesto</option><option value="det">Cantidad, precio por unidad y subtotal</option><option value="imp">Descripción e importe (sin cantidad ni precio unit.)</option><option value="desc">Solo descripción y el total</option></select>
-    <div class="hint" id="formH"></div>
-    <label for="totm">Total final (opcional)</label>
+    <div id="it"></div>
+    <div class="btns" id="addg"></div>
+
+    <h3 class="sub">Ajustes de la hoja</h3>
+    <label for="formato">¿Qué columnas muestra?</label>
+    <select id="formato"><option value="auto">Materiales con cantidad y precio unit.; mano de obra con importe</option><option value="det">Todo con cantidad, precio por unidad y subtotal</option><option value="imp">Todo con descripción e importe</option><option value="desc">Solo descripción y el total</option></select>
+    <div id="totBox"><label for="totm">Total final (opcional)</label>
     <input id="totm" inputmode="decimal" placeholder="Dejalo vacío para sumar los ítems">
-    <div class="hint" id="totH"></div>
+    <div class="hint" id="totH"></div></div>
     <label for="obs">Observaciones (opcional)</label>
-    <textarea id="obs" rows="2" placeholder="Ej.: incluye material y mano de obra"></textarea>
+    <textarea id="obs" rows="2" placeholder="Ej.: medidas tomadas en la visita del 10/12"></textarea>
     <label for="extra">Condición extra (opcional)</label>
     <input id="extra" placeholder="Ej.: forma de pago a convenir">
   </div>
@@ -154,10 +173,10 @@ input:focus,textarea:focus{outline:2px solid var(--acc);border-color:var(--acc)}
     <div class="mb"><img src="logo.png" alt="Muñoz Construcción en Seco"><div class="dat">Junín (Bs. As.)<br>Tel. 2364 242318 · 2364 313228<br>pmconstruccionesventas@gmail.com</div></div>
     <div class="stripe"></div>
     <div class="sb">
-      <div class="tt"><h2>Presupuesto</h2><div class="nro">N.º <b id="vNro"></b><br>Fecha: <b id="vFecha"></b><br>Válido hasta: <b id="vVence"></b></div></div>
+      <div class="tt"><div><h2>Presupuesto</h2><div class="inc" id="vInc"></div></div><div class="nro">N.º <b id="vNro"></b><br>Fecha: <b id="vFecha"></b><br>Válido hasta: <b id="vVence"></b></div></div>
       <div class="cli"><div><span>Cliente</span><b id="vCli"></b></div><div><span>Teléfono</span><b id="vTel"></b></div><div style="grid-column:1/-1"><span>Obra / dirección</span><b id="vObra"></b></div></div>
-      <table class="tb"><thead id="vHead"><tr><th>Descripción</th><th class="r">Cant.</th><th class="r">Precio unit.</th><th class="r">Subtotal</th></tr></thead><tbody id="vIt"></tbody></table>
-      <div class="tot"><div><span>TOTAL</span><b id="vTot"></b></div></div>
+      <div id="vSec"></div>
+      <div id="vResu"></div><div class="tot" id="vTotBox"><div><span>TOTAL</span><b id="vTot"></b></div></div>
       <div class="obs" id="vObs"></div>
       <div class="cond"><h3>Condiciones</h3><ul id="vCond"></ul></div>
     </div>
@@ -192,33 +211,61 @@ const last=store.get('mz-presu-nro')||0;
 $('nro').value=String(last+1).padStart(4,'0');$('fecha').value=iso(hoy);
 const borr=store.get('mz-presu-borrador');
 /* Solo se recupera un borrador sin guardar hecho con esta versión; los de la versión anterior se descartan */
-if(borr&&borr.listo===false&&borr.nro){['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=borr[k]||'');if(borr.tipoP)$('tipoP').value=borr.tipoP;if(borr.formato)$('formato').value=borr.formato;$('totm').value=borr.totm||'';if(borr.nro)$('nro').value=borr.nro;items=borr.items||[]}
+if(borr&&borr.listo===false&&borr.nro){['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=borr[k]||'');if(borr.tipoP&&borr.tipoP!=='auto')$('tipoP').value=borr.tipoP;if(borr.formato)$('formato').value=borr.formato;$('totm').value=borr.totm||'';if(borr.nro)$('nro').value=borr.nro;items=borr.items||[]}
 if(!items.length)items=[{d:'',c:1,p:0}];
 
 let listo=false;
-function save(){store.set('mz-presu-borrador',{nro:$('nro').value,cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipoP:$('tipoP').value,formato:$('formato').value,totm:$('totm').value,items,listo})}
+let G=['']; /* títulos de las partes u opciones */
+if(borr&&borr.listo===false&&borr.nro){if(Array.isArray(borr.G)&&borr.G.length)G=borr.G;if(borr.modo)$('modo').value=borr.modo}
+function save(){store.set('mz-presu-borrador',{nro:$('nro').value,cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipoP:$('tipoP').value,formato:$('formato').value,totm:$('totm').value,modo:$('modo').value,G,items,listo})}
 function vence(){const f=$('fecha').value;if(!f)return '';const d=new Date(f+'T12:00');d.setDate(d.getDate()+DIAS);return iso(d)}
 
-let formAnt=null;
+const SNOM={mat:'Materiales',mo:'Mano de obra'};
+function secDe(x){const t=$('tipoP').value;if(t!=='obra')return t;return x.t==='mo'||x.t==='mat'?x.t:(OBRA.test(String(x.d))?'mo':'mat')}
+function secciones(){const t=$('tipoP').value;return t==='obra'?['mat','mo']:[t]}
+function fmtDe(sec){const f=$('formato').value;if(f!=='auto')return f;return sec==='mat'?'det':'imp'}
+function fijarSecciones(){items.forEach(x=>{x.t=secDe(x)})}
+function modo(){return $('modo').value}
+function grupos(){return modo()==='uno'?[0]:G.map((_,i)=>i)}
+function gDe(x){return modo()==='uno'?0:Math.min(Math.max(0,x.g|0),G.length-1)}
+const GNOM=()=>modo()==='opc'?'Opción':'Parte';
+function gTit(gi){return (modo()==='opc'?'Opción '+(gi+1):'')+(G[gi]?(modo()==='opc'?' · ':'')+G[gi]:'')||('Parte '+(gi+1))}
+function nuevo(sec,gi){return {d:'',c:1,p:0,t:sec,g:gi||0}}
 function renderItems(){
-  const f=formatoReal();
-  if(f!=='det'&&formAnt==='det'||f!=='det'&&formAnt===null)items.forEach(x=>{if(num(x.c)!==1&&String(x.p)!==''){x.p=Math.round(num(x.c)*num(x.p)*100)/100;x.c=1}});
-  formAnt=f;
+  const obra=$('tipoP').value==='obra',m=modo();
+  if(obra)fijarSecciones();
   const del=i=>`<td><button class="x" data-del="${i}" aria-label="Quitar ítem">×</button></td>`;
-  if(f==='det')$('it').innerHTML='<tr><td class="ih">Descripción</td><td class="ih" style="width:64px">Cant.</td><td class="ih" style="width:110px">Precio unit.</td><td></td></tr>'+items.map((x,i)=>`<tr><td><input data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Descripción"></td><td><input data-i="${i}" data-k="c" value="${esc(x.c)}" inputmode="decimal" aria-label="Cantidad"></td><td><input data-i="${i}" data-k="p" value="${esc(x.p)}" inputmode="decimal" aria-label="Precio unitario"></td>${del(i)}</tr>`).join('');
-  else $('it').innerHTML=`<tr><td class="ih">Descripción del trabajo</td><td class="ih" style="width:120px">Importe${f==='desc'?' (no se muestra)':''}</td><td></td></tr>`+items.map((x,i)=>`<tr><td><input data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Descripción"></td><td><input data-i="${i}" data-k="imp" value="${esc(x.p===0||x.p==='0'?'':x.p)}" inputmode="decimal" placeholder="Opcional" aria-label="Importe"></td>${del(i)}</tr>`).join('');
+  const mv=(i,sec)=>obra?`<td><button class="mv" data-mv="${i}" title="Pasar a ${sec==='mat'?'mano de obra':'materiales'}" aria-label="Pasar a ${sec==='mat'?'mano de obra':'materiales'}">⇄</button></td>`:'';
+  let h='';
+  for(const gi of grupos()){
+    if(m!=='uno')h+=`<div class="gt"><b style="display:block;font:800 13px Archivo;color:var(--acc);margin-bottom:4px">${m==='opc'?'OPCIÓN '+(gi+1):'PARTE '+(gi+1)}</b><div style="display:flex;gap:6px;align-items:center"><input data-gt="${gi}" value="${esc(G[gi])}" placeholder="${m==='opc'?'Ej.: Techo registrable':'Ej.: Cielorraso del living'}" aria-label="Título">${G.length>1?`<button class="x" data-dg="${gi}" title="Quitar ${m==='opc'?'opción':'parte'}" aria-label="Quitar">×</button>`:''}</div></div>`;
+    for(const sec of secciones()){
+      const f=fmtDe(sec),idx=items.map((x,i)=>i).filter(i=>secDe(items[i])===sec&&gDe(items[i])===gi);
+      if(obra)h+=`<div class="gh">${SNOM[sec]}</div>`;
+      h+='<table class="items"><tbody>';
+      if(f==='det')h+=`<tr><td class="ih">${sec==='mo'?'Trabajo a realizar':'Descripción'}</td><td class="ih">Cant.</td><td class="ih">Precio unit.</td><td></td>${obra?'<td></td>':''}</tr>`+idx.map(i=>{const x=items[i];return `<tr><td><input data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Descripción"></td><td><input data-i="${i}" data-k="c" value="${esc(x.c)}" inputmode="decimal" aria-label="Cantidad"></td><td><input data-i="${i}" data-k="p" value="${esc(x.p)}" inputmode="decimal" aria-label="Precio unitario"></td>${del(i)}${mv(i,sec)}</tr>`}).join('');
+      else h+=`<tr><td class="ih">${sec==='mo'?'Trabajo a realizar':'Descripción'}</td><td class="ih">Importe${f==='desc'?' (no se muestra)':''}</td><td></td>${obra?'<td></td>':''}</tr>`+idx.map(i=>{const x=items[i],st=num(x.c)*num(x.p);return `<tr><td><input data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Descripción"></td><td><input data-i="${i}" data-k="imp" value="${st?esc(Math.round(st*100)/100):''}" inputmode="decimal" placeholder="Opcional" aria-label="Importe"></td>${del(i)}${mv(i,sec)}</tr>`}).join('');
+      h+=`</tbody></table><div class="ab"><button class="btn g" data-add="${sec}" data-g="${gi}">+ Agregar ${obra?(sec==='mat'?'material':'mano de obra'):(sec==='mo'?'trabajo':'material')}</button></div>`;
+    }
+  }
+  $('it').innerHTML=h;
+  $('addg').innerHTML=m==='uno'?'':`<button class="btn g" id="addG">+ Agregar ${m==='opc'?'otra opción':'otra parte'}</button>`;
+  $('totBox').hidden=m==='opc';
+  $('modoH').textContent=m==='opc'?'Cada opción lleva su título y su total. En la hoja se muestran por separado y no se suman: el cliente elige una.':m==='partes'?'Cada parte lleva su título y su subtotal. Al final se suman en un solo total.':'';
 }
-function formatoReal(){const f=$('formato').value;if(f!=='auto')return f;return tipoReal()==='mo'?'imp':'det'}
 function sumaItems(){return items.filter(x=>String(x.d).trim()).reduce((a,x)=>a+num(x.c)*num(x.p),0)}
-function totalFinal(){const m=$('totm').value.trim();return m?num(m):sumaItems()}
+function sumaSec(sec,gi){return items.filter(x=>String(x.d).trim()&&secDe(x)===sec&&(gi===undefined||gDe(x)===gi)).reduce((a,x)=>a+num(x.c)*num(x.p),0)}
+function sumaG(gi){return items.filter(x=>String(x.d).trim()&&gDe(x)===gi).reduce((a,x)=>a+num(x.c)*num(x.p),0)}
+function totalFinal(){if(modo()==='opc'){const t=grupos().map(sumaG).filter(v=>v>0);return t.length?Math.min(...t):0}const m=$('totm').value.trim();return m?num(m):sumaItems()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const OBRA=/mano de obra|colocaci|instalaci|armado|montaje|ejecuci|\bobra\b|trabajo|servicio|terminaci|masillad|pintur/i;
 const GAR={mat:'Los materiales tienen nuestra garantía de 3 meses desde la entrega. Cubre el material fallado; no cubre daños por mal uso.',
  obra:'Los materiales y la obra tienen nuestra garantía de 3 meses desde la entrega. Cubre la mano de obra y el material fallado; no cubre daños por mal uso.',
  mo:'La obra tiene nuestra garantía de 3 meses desde la entrega. Cubre la mano de obra; no cubre daños por mal uso.'};
-const TNOM={mat:'Solo materiales',obra:'Materiales y obra',mo:'Solo mano de obra'};
+const TNOM={mat:'Solo materiales',obra:'Materiales y mano de obra',mo:'Solo mano de obra'};
 function tieneObra(){return items.some(x=>OBRA.test(String(x.d)))||OBRA.test($('obs').value)}
-function tipoReal(){const t=$('tipoP').value;if(t!=='auto')return t;const ok=items.filter(x=>String(x.d).trim());if(!ok.length||!tieneObra())return 'mat';return ok.every(x=>OBRA.test(String(x.d)))?'mo':'obra'}
+function detectar(L){const ok=L.filter(x=>String(x.d).trim());const mo=x=>x.t==='mo'||(x.t!=='mat'&&OBRA.test(String(x.d)));if(!ok.length||!ok.some(mo))return 'mat';return ok.every(mo)?'mo':'obra'}
+function tipoReal(){return $('tipoP').value}
 function conds(){
   const v=fdate(vence());
   const c=[`Este presupuesto tiene una validez de una semana: vence el ${v}. Pasada esa fecha, los precios pueden cambiar.`,
@@ -229,28 +276,42 @@ function conds(){
 function render(){
   $('vNro').textContent=$('nro').value;$('vFecha').textContent=fdate($('fecha').value);$('vVence').textContent=fdate(vence());
   $('vCli').textContent=$('cliente').value||'—';$('vTel').textContent=$('tel').value||'—';$('vObra').textContent=$('obra').value||'—';
-  const ok=items.filter(x=>String(x.d).trim());
-  const f=formatoReal(),nc={det:4,imp:2,desc:1}[f];
-  $('vHead').innerHTML='<tr><th>Descripción</th>'+(f==='det'?'<th class="r">Cant.</th><th class="r">Precio unit.</th><th class="r">Subtotal</th>':f==='imp'?'<th class="r">Importe</th>':'')+'</tr>';
-  $('vIt').innerHTML=ok.length?ok.map(x=>{const st=num(x.c)*num(x.p);return f==='det'?`<tr><td>${esc(x.d)}</td><td class="r">${esc(String(x.c))}</td><td class="r">${money(num(x.p))}</td><td class="r">${money(st)}</td></tr>`:f==='imp'?`<tr><td>${esc(x.d)}</td><td class="r">${st?money(st):''}</td></tr>`:`<tr><td>${esc(x.d)}</td></tr>`}).join(''):`<tr><td colspan="${nc}" class="vacio">Subí un presupuesto o cargá los ítems a mano.</td></tr>`;
+  const ok=items.filter(x=>String(x.d).trim()),secs=secciones(),dos=secs.length>1,m=modo();
+  $('vInc').textContent='Incluye: '+(dos?'materiales y mano de obra':secs[0]==='mat'?'materiales':'mano de obra')+(m==='opc'?' · '+G.length+' opciones para comparar':'');
+  const tabla=(sec,gi)=>{
+    const f=fmtDe(sec),nc={det:4,imp:2,desc:1}[f],L=ok.filter(x=>secDe(x)===sec&&gDe(x)===gi);
+    if(!L.length&&dos)return '';
+    const head='<tr><th>'+(sec==='mo'?'Trabajo a realizar':'Material')+'</th>'+(f==='det'?'<th class="r">Cant.</th><th class="r">Precio unit.</th><th class="r">Subtotal</th>':f==='imp'?'<th class="r">Importe</th>':'')+'</tr>';
+    const rows=L.length?L.map(x=>{const st=num(x.c)*num(x.p);return f==='det'?`<tr><td>${esc(x.d)}</td><td class="r">${esc(String(x.c))}</td><td class="r">${money(num(x.p))}</td><td class="r">${money(st)}</td></tr>`:f==='imp'?`<tr><td>${esc(x.d)}</td><td class="r">${st?money(st):''}</td></tr>`:`<tr><td>${esc(x.d)}</td></tr>`}).join(''):`<tr><td colspan="${nc}" class="vacio">${ok.length?'Sin ítems.':'Subí un presupuesto o cargá los ítems a mano.'}</td></tr>`;
+    const sub=dos&&f!=='desc'&&L.length?`<tr class="subt"><td colspan="${nc-1}" class="r">Subtotal ${SNOM[sec].toLowerCase()}</td><td class="r">${money(sumaSec(sec,gi))}</td></tr>`:'';
+    return `<div class="secH">${SNOM[sec]}</div><table class="tb"><thead>${head}</thead><tbody>${rows}${sub}</tbody></table>`};
+  $('vSec').innerHTML=grupos().map(gi=>{
+    const cuerpo=secs.map(sec=>tabla(sec,gi)).join('');
+    if(m==='uno')return cuerpo||`<table class="tb"><tbody><tr><td class="vacio">Subí un presupuesto o cargá los ítems a mano.</td></tr></tbody></table>`;
+    const tit=m==='opc'?`<small>Opción ${gi+1}</small>${esc(G[gi]||'Sin título')}`:esc(G[gi]||('Parte '+(gi+1)));
+    return `<div class="grpH">${tit}</div>${cuerpo||'<p class="vacio">Sin ítems.</p>'}<div class="gtot"><span>${m==='opc'?'Total opción '+(gi+1):'Subtotal '+esc(G[gi]||'parte '+(gi+1))}</span>${money(sumaG(gi))}</div>`}).join('');
+  $('vResu').innerHTML=m==='opc'?`<table class="resu"><thead><tr><th>Resumen de opciones</th><th style="text-align:right">Total</th></tr></thead><tbody>${grupos().map(gi=>`<tr><td><b>Opción ${gi+1}</b>${G[gi]?' · '+esc(G[gi]):''}</td><td class="r">${money(sumaG(gi))}</td></tr>`).join('')}</tbody></table><p class="obs" style="margin-top:8px">Las opciones no se suman: el total depende de la opción que elijas.</p>`:'';
+  $('vTotBox').style.display=m==='opc'?'none':'';
   const suma=sumaItems(),man=$('totm').value.trim();
   $('vTot').textContent=money(totalFinal());
   $('totH').textContent=man?`Suma de los ítems: ${money(suma)}. En la hoja va el total que escribiste.`:'';
-  $('formH').textContent=$('formato').value==='auto'?'Ahora: '+{det:'cantidad, precio por unidad y subtotal',imp:'descripción e importe',desc:'solo descripción y total'}[f]+'.':'';
   $('vObs').textContent=$('obs').value;
-  $('tipoH').textContent=$('tipoP').value==='auto'?'Detectamos: '+TNOM[tipoReal()]+'. Si no es así, elegilo arriba.':'';
+  $('tipoH').textContent=dos?'Cada ítem va en su sección (materiales o mano de obra). Con el botón ⇄ lo pasás a la otra.':'';
   $('vCond').innerHTML=conds().map(c=>`<li>${esc(c)}</li>`).join('');
   save();
 }
 
-$('it').addEventListener('input',e=>{const t=e.target;if(t.dataset.i){const x=items[+t.dataset.i];if(t.dataset.k==='imp'){x.c=1;x.p=t.value}else x[t.dataset.k]=t.value;render()}});
-$('it').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){items.splice(+b.dataset.del,1);if(!items.length)items=[{d:'',c:1,p:0}];renderItems();render()}});
-$('add').onclick=()=>{items.push({d:'',c:1,p:0});renderItems();render();const ins=$('it').querySelectorAll('input[data-k=d]');ins[ins.length-1].focus()};
+$('it').addEventListener('input',e=>{const t=e.target;if(t.dataset.gt!==undefined){G[+t.dataset.gt]=t.value;listo=false;render();return}if(t.dataset.i){const x=items[+t.dataset.i];if(t.dataset.k==='imp'){x.c=1;x.p=t.value}else x[t.dataset.k]=t.value;render()}});
+$('it').addEventListener('click',e=>{const dg=e.target.closest('[data-dg]');if(dg){const gi=+dg.dataset.dg;if(dg.dataset.ok!=='1'&&items.some(x=>gDe(x)===gi&&String(x.d).trim())){dg.dataset.ok='1';dg.textContent='¿Quitar?';setTimeout(()=>{dg.dataset.ok='';dg.textContent='×'},3000);return}items=items.filter(x=>gDe(x)!==gi);items.forEach(x=>{if((x.g|0)>gi)x.g--});G.splice(gi,1);if(!items.length)items=[nuevo(secciones()[0],0)];listo=false;renderItems();render();return}});
+$('it').addEventListener('click',e=>{const b=e.target.closest('[data-del]'),m=e.target.closest('[data-mv]');if(b){const sec=secDe(items[+b.dataset.del]),gi=gDe(items[+b.dataset.del]);items.splice(+b.dataset.del,1);if(!items.length)items=[nuevo(sec,gi)];renderItems();render()}else if(m){const x=items[+m.dataset.mv];x.t=secDe(x)==='mat'?'mo':'mat';listo=false;renderItems();render()}});
+$('it').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const it=nuevo(b.dataset.add,+b.dataset.g);items.push(it);renderItems();render();const i=items.indexOf(it);$('it').querySelector(`input[data-i="${i}"][data-k=d]`)?.focus()});
 ['nro','fecha','cliente','tel','obra','obs','extra','totm'].forEach(id=>$(id).addEventListener('input',()=>{listo=false;render()}));
-['tipoP','formato'].forEach(id=>$(id).addEventListener('input',()=>{listo=false;renderItems();render()}));
+$('tipoP').addEventListener('input',()=>{listo=false;const t=$('tipoP').value;if(t!=='obra')items.forEach(x=>x.t=t);else items.forEach(x=>{if(x.t!=='mo'&&x.t!=='mat')x.t=OBRA.test(String(x.d))?'mo':'mat'});renderItems();render()});
+$('formato').addEventListener('input',()=>{listo=false;renderItems();render()});
+$('modo').addEventListener('input',()=>{listo=false;if(modo()!=='uno'&&G.length<2){items.forEach(x=>x.g=0);if(modo()==='opc')G=[G[0]||'',''];}renderItems();render();if(modo()!=='uno')$('it').querySelector('[data-gt]')?.focus()});
+$('addg').addEventListener('click',e=>{if(!e.target.closest('#addG'))return;G.push('');const gi=G.length-1;secciones().forEach(sec=>items.push(nuevo(sec,gi)));listo=false;renderItems();render();$('it').querySelector(`[data-gt="${gi}"]`)?.focus()});
 $('it').addEventListener('input',()=>{listo=false});
 $('pega').addEventListener('input',()=>{archivo=null;if(listo){const t=$('pega').value;limpiar();$('pega').value=t;renderItems();render()}});
-$('it').addEventListener('change',()=>{if(formatoReal()!==formAnt){renderItems();render()}});
 $('manual').onclick=()=>{$('it').querySelector('input')?.focus()};
 
 /* ----- leer archivos ----- */
@@ -262,7 +323,7 @@ $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('on')};
 $('drop').ondragleave=()=>$('drop').classList.remove('on');
 $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('on');if(e.dataTransfer.files[0])elegir(e.dataTransfer.files[0])};
 $('file').onchange=e=>{if(e.target.files[0])elegir(e.target.files[0])};
-function limpiar(){if(listo||HIST.some(h=>h.nro===$('nro').value.trim()))$('nro').value=siguiente();$('fecha').value=iso(new Date());['cliente','tel','obra','obs','extra','pega','totm'].forEach(k=>$(k).value='');$('tipoP').value='auto';$('formato').value='auto';formAnt=null;items=[{d:'',c:1,p:0}];listo=false;$('msg2').textContent='';$('visto').hidden=true}
+function limpiar(){if(listo||HIST.some(h=>h.nro===$('nro').value.trim()))$('nro').value=siguiente();$('fecha').value=iso(new Date());['cliente','tel','obra','obs','extra','pega','totm'].forEach(k=>$(k).value='');$('tipoP').value='mat';$('formato').value='auto';$('modo').value='uno';G=[''];items=[nuevo('mat')];listo=false;$('msg2').textContent='';$('visto').hidden=true}
 function elegir(f){limpiar();archivo=f;$('drop').innerHTML='<b></b><br>Archivo cargado';$('drop').querySelector('b').textContent=f.name;$('leer').click()}
 
 async function extraer(f){
@@ -298,7 +359,7 @@ function normalizar(r){
   return {cliente:pick(r,['cliente','nombre'])||'',telefono:pick(r,['telefono','teléfono'])||'',obra:pick(r,['obra','direccion','dirección'])||'',observaciones:pick(r,['observaciones','notas'])||'',tipo:r&&r.tipo,
     items:(Array.isArray(L)?L:[]).map(x=>{const c=pick(x,['cantidad','cant','qty'])??1,p=pick(x,['precio_unitario','precio','unitario','precio unitario']),st=pick(x,['subtotal','importe','total']);
       let pu=p!==undefined?num(p):0;if(!pu&&st!==undefined&&num(c))pu=num(st)/num(c);
-      return {d:String(pick(x,['descripcion','descripción','material','producto','detalle','item','nombre'])||''),c:typeof c==='number'?c:(num(c)||1),p:Math.round(pu*100)/100}}).filter(x=>x.d.trim())};
+      const sc=String(pick(x,['seccion','sección','tipo_item'])||'').toLowerCase();return {d:String(pick(x,['descripcion','descripción','material','producto','detalle','item','nombre'])||''),c:typeof c==='number'?c:(num(c)||1),p:Math.round(pu*100)/100,t:/mano|obra|trabajo/.test(sc)?'mo':sc?'mat':undefined}}).filter(x=>x.d.trim())};
 }
 /* Lectura sin IA: separa cada renglón en columnas y busca descripción, cantidad y precio */
 function sinRepetidos(L){
@@ -413,7 +474,7 @@ $('leer').onclick=async()=>{
       if(!text.trim())throw {paso:archivo&&archivo.type.startsWith('image/')?'Las fotos no se pueden leer en esta versión. Subí el PDF, Word o Excel, o pegá el texto.':'No encontré texto en el archivo. Pegá el texto o cargá los ítems a mano.'};
       const L=leerLocal(text);
       if(!L.length){$('visto').hidden=false;$('vistoT').textContent=text.slice(0,3000);throw {paso:'No encontré renglones con cantidades. Abajo ves lo que se leyó: copiá lo que sirva o cargalo a mano.'}}
-      items=L;formAnt=null;renderItems();render();$('visto').hidden=true;
+      items=L;$('tipoP').value=detectar(L);if($('tipoP').value!=='obra')items.forEach(x=>x.t=$('tipoP').value);renderItems();render();$('visto').hidden=true;
       const sinP=items.filter(x=>!num(x.p)).length;
       msg(`Listo: ${items.length} ítems.${sinP?` ${sinP} quedaron sin precio: completalos.`:''} Revisá descripciones, cantidades y precios antes de descargar.`);
       $('leer').disabled=false;return;
@@ -422,9 +483,10 @@ $('leer').onclick=async()=>{
     msg('Claude está leyendo los ítems…');
     const prompt=`Sos asistente de un comercio argentino de construcción en seco (Muñoz). Te paso un presupuesto o una lista de materiales. Extraé TODOS los renglones de materiales, trabajos o servicios.
 Respondé SOLO con JSON, sin texto antes ni después, con esta forma exacta:
-{"cliente":"","telefono":"","obra":"","observaciones":"","tipo":"materiales","items":[{"descripcion":"","cantidad":1,"precio_unitario":0}]}
+{"cliente":"","telefono":"","obra":"","observaciones":"","tipo":"materiales","items":[{"descripcion":"","cantidad":1,"precio_unitario":0,"seccion":"material"}]}
 Reglas:
 - tipo: "materiales" si son solo materiales; "mano_de_obra" si solo cobra trabajo (colocación, instalación, armado) sin materiales; "ambos" si incluye materiales y trabajo.
+- seccion de cada ítem: "material" si es un material o producto; "mano_de_obra" si es trabajo (colocación, instalación, armado, pintura, etc.).
 - Un objeto por renglón. Copiá la descripción tal cual (marca, medida, espesor).
 - Si hay una columna de CÓDIGO (Cód., Código), ignorala: no va en la descripción ni es la cantidad. La cantidad es la columna CANT o CANTIDAD, tal cual figura.
 - cantidad y precio_unitario como números, sin $ ni puntos de miles (ej. 18500.5).
@@ -438,8 +500,8 @@ ${text.trim()?'\nTEXTO DEL ARCHIVO:\n'+text.slice(0,18000):''}${images.length?'\
     if(!data.items.length){$('visto').hidden=false;$('vistoT').textContent=text.slice(0,3000)||'(solo imagen)';throw {paso:'Claude no encontró renglones en el archivo. Abajo podés ver lo que se leyó; si está vacío o desordenado, pegá el texto en el recuadro.'}}
     items=data.items;
     if(data.cliente)$('cliente').value=data.cliente;if(data.telefono)$('tel').value=data.telefono;if(data.obra)$('obra').value=data.obra;if(data.observaciones)$('obs').value=data.observaciones;
-    const TT={materiales:'mat',mano_de_obra:'mo',ambos:'obra'};if(TT[data.tipo])$('tipoP').value=TT[data.tipo];
-    formAnt=null;renderItems();render();$('visto').hidden=true;
+    const TT={materiales:'mat',mano_de_obra:'mo',ambos:'obra'};const td=detectar(items);$('tipoP').value=TT[data.tipo]==='obra'||td==='obra'?'obra':(TT[data.tipo]||td);if($('tipoP').value!=='obra')items.forEach(x=>x.t=$('tipoP').value);
+    renderItems();render();$('visto').hidden=true;
     const sinP=items.filter(x=>!num(x.p)).length;
     msg(`Listo: ${items.length} ítems.${sinP?` ${sinP} quedaron sin precio: completalos.`:''} Revisalos antes de descargar.`);
   }catch(e){msg(e&&e.paso?e.paso:e&&e.code==='rate_limited'?'Claude está ocupado. Probá de nuevo en un rato.':e&&e.code==='not_granted'?'No diste permiso para usar Claude. Podés cargar los ítems a mano.':'No pude leer el archivo ('+(e&&(e.message||e.code)||'error')+'). Probá pegando el texto.',1)}
@@ -465,19 +527,25 @@ $('pdf').onclick=async()=>{
   $('pdf').disabled=false;
 };
 $('copiar').onclick=async()=>{
-  const ok=items.filter(x=>String(x.d).trim()),f=formatoReal(),tot=totalFinal();
-  const L=ok.map(x=>{const st=num(x.c)*num(x.p);return f==='det'?`• ${x.d} — ${x.c} × ${money(num(x.p))} = ${money(st)}`:f==='imp'&&st?`• ${x.d} — ${money(st)}`:`• ${x.d}`});
-  const t=`MUÑOZ CONSTRUCCIÓN EN SECO\nPresupuesto N.º ${$('nro').value} · ${fdate($('fecha').value)}\nCliente: ${$('cliente').value||'—'}\nObra: ${$('obra').value||'—'}\n\n${L.join('\n')}\n\nTOTAL: ${money(tot)}\n${$('obs').value?'\n'+$('obs').value+'\n':''}\nCondiciones:\n${conds().map(c=>'- '+c).join('\n')}\n\nTel. 2364 242318 · 2364 313228`;
+  const ok=items.filter(x=>String(x.d).trim()),tot=totalFinal(),secs=secciones(),m=modo(),L=[];
+  for(const gi of grupos()){
+    if(m!=='uno')L.push('','== '+(m==='opc'?'OPCIÓN '+(gi+1)+(G[gi]?': '+G[gi]:''):(G[gi]||'PARTE '+(gi+1)).toUpperCase())+' ==');
+    for(const sec of secs){const f=fmtDe(sec),I=ok.filter(x=>secDe(x)===sec&&gDe(x)===gi);if(!I.length)continue;
+      L.push(SNOM[sec].toUpperCase()+':',...I.map(x=>{const st=num(x.c)*num(x.p);return f==='det'?`• ${x.d} — ${x.c} × ${money(num(x.p))} = ${money(st)}`:f==='imp'&&st?`• ${x.d} — ${money(st)}`:`• ${x.d}`}));
+      if(secs.length>1&&f!=='desc')L.push(`Subtotal ${SNOM[sec].toLowerCase()}: ${money(sumaSec(sec,gi))}`)}
+    if(m!=='uno')L.push((m==='opc'?'Total opción '+(gi+1):'Subtotal')+': '+money(sumaG(gi)));
+  }
+  const t=`MUÑOZ CONSTRUCCIÓN EN SECO\nPresupuesto N.º ${$('nro').value} · ${fdate($('fecha').value)}\nCliente: ${$('cliente').value||'—'}\nObra: ${$('obra').value||'—'}\n\n${L.join('\n').trim()}\n\n${m==='opc'?'Las opciones no se suman: el total depende de la opción que elijas.':'TOTAL: '+money(tot)}\n${$('obs').value?'\n'+$('obs').value+'\n':''}\nCondiciones:\n${conds().map(c=>'- '+c).join('\n')}\n\nTel. 2364 242318 · 2364 313228`;
   try{await navigator.clipboard.writeText(t);$('msg2').textContent='Texto copiado: lo podés pegar en WhatsApp.'}catch(_){$('msg2').textContent='No se pudo copiar en esta vista.'}
 };
 
 /* ----- historial compartido ----- */
 let db=null,HIST=[];
 const totalDe=L=>L.filter(x=>String(x.d).trim()).reduce((a,x)=>a+num(x.c)*num(x.p),0);
-function datos(){return {nro:$('nro').value.trim(),fecha:$('fecha').value,vence:vence(),cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipo:tipoReal(),tipoSel:$('tipoP').value,formato:$('formato').value,totalManual:$('totm').value.trim(),items:items.filter(x=>String(x.d).trim()).map(x=>({d:String(x.d),c:x.c,p:x.p})),total:Math.round(totalFinal()*100)/100,guardado:new Date().toISOString()}}
+function datos(){return {nro:$('nro').value.trim(),fecha:$('fecha').value,vence:vence(),cliente:$('cliente').value,tel:$('tel').value,obra:$('obra').value,obs:$('obs').value,extra:$('extra').value,tipo:tipoReal(),tipoSel:$('tipoP').value,formato:$('formato').value,totalManual:$('totm').value.trim(),modo:modo(),grupos:modo()==='uno'?[]:G.slice(),items:items.filter(x=>String(x.d).trim()).map(x=>({d:String(x.d),c:x.c,p:x.p,t:secDe(x),g:gDe(x)})),total:Math.round(totalFinal()*100)/100,guardado:new Date().toISOString()}}
 function cargar(p,dup){
   $('nro').value=dup?siguiente():p.nro;$('fecha').value=dup?iso(new Date()):p.fecha;
-  ['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=p[k]||'');$('tipoP').value=p.tipoSel||'auto';$('formato').value=p.formato||'auto';$('totm').value=p.totalManual||'';$('pega').value='';archivo=null;formAnt=null;listo=false;
+  ['cliente','tel','obra','obs','extra'].forEach(k=>$(k).value=p[k]||'');{const ts=p.tipoSel&&p.tipoSel!=='auto'?p.tipoSel:(p.tipo||'mat');$('tipoP').value=TNOM[ts]?ts:'mat'}$('formato').value=p.formato||'auto';$('modo').value=p.modo||'uno';G=p.grupos&&p.grupos.length?p.grupos.slice():[''];$('totm').value=p.totalManual||'';$('pega').value='';archivo=null;listo=false;
   items=(p.items&&p.items.length?p.items:[{d:'',c:1,p:0}]).map(x=>({...x}));renderItems();render();
   $('msg2').textContent=dup?'Copia lista con número nuevo y fecha de hoy.':`Abriste el N.º ${p.nro}. Cambiá lo que necesites (cliente, ítems, precios) y tocá "Solo guardar" o "Guardar y descargar PDF": se actualiza el mismo número, sin duplicarlo.`;window.scrollTo({top:0,behavior:'smooth'});
 }
