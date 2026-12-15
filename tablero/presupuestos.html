@@ -100,7 +100,9 @@ h3.sub{font:800 14px Archivo;color:var(--ink);margin:20px 0 2px;padding-top:14px
 .ht td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .ht .r{text-align:right;white-space:nowrap}
 .est{font:600 12px Inter;padding:3px 8px;border-radius:999px;white-space:nowrap}
-.est.v{background:#e5f6ec;color:#1d6b3a}.est.x{background:#f3f3f1;color:#69707a}
+.est.v{background:#fff4ec;color:#b8430f}.est.h{background:#e5f6ec;color:#1d6b3a}
+.chk{display:inline-flex;align-items:center;gap:8px;font:600 14px Inter;cursor:pointer;white-space:nowrap;min-height:36px}.chk input{width:22px;height:22px;accent-color:#1d6b3a;cursor:pointer}
+tr.hecho td{background:light-dark(#f3fbf6,#16241c)}.est.x{background:#f3f3f1;color:#69707a}
 .ha{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ha button{min-height:36px;padding:6px 10px;font-size:13px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--mut)}.stack td:empty{display:none}.ha{justify-content:flex-start}}
@@ -187,7 +189,7 @@ h3.sub{font:800 14px Archivo;color:var(--ink);margin:20px 0 2px;padding-top:14px
 <section class="hist" id="hist">
   <div class="hh"><h2>Presupuestos hechos</h2><input id="buscar" placeholder="Buscar por cliente, número u obra" aria-label="Buscar presupuesto"></div>
   <p class="s" id="hmsg">Cargando…</p>
-  <div class="scroll"><table class="ht stack"><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Tipo</th><th class="r">Total</th><th>Estado</th><th></th></tr></thead><tbody id="hb"></tbody></table></div>
+  <div class="scroll"><table class="ht stack"><thead><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Tipo</th><th class="r">Total</th><th>Estado</th><th>¿Se hizo?</th><th></th></tr></thead><tbody id="hb"></tbody></table></div>
 </section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -556,16 +558,20 @@ async function guardar(){
   listo=true;save();
   const n=parseInt(d.nro,10);if(n>(store.get('mz-presu-nro')||0))store.set('mz-presu-nro',n);
   if(!db){$('msg2').textContent='No se pudo guardar en el historial desde esta vista.';return true}
+  const prev=HIST.find(h=>h.nro===d.nro);if(prev&&prev.hecho){d.hecho=true;d.fechaHecho=prev.fechaHecho||''}
   try{await db.collection('presupuestos').doc(d.nro.replace(/[\/.#\[\]]/g,'-')).set(d);return true}
   catch(e){$('msg2').textContent='No se pudo guardar en el historial ('+(e.code||'error')+').';return false}
 }
 function pintarHist(){
   const q=$('buscar').value.trim().toLowerCase(),hoyIso=iso(new Date());
   const L=HIST.filter(h=>!q||[h.nro,h.cliente,h.obra].join(' ').toLowerCase().includes(q));
-  $('hmsg').textContent=HIST.length?`${HIST.length} presupuesto${HIST.length>1?'s':''} guardado${HIST.length>1?'s':''}. ${window.NUBE_URL?'Los ven todos los que usan el tablero.':'Por ahora se guardan solo en esta computadora.'}`:'Todavía no hay presupuestos guardados. Se guardan al descargar el PDF o con "Solo guardar".';
-  $('hb').innerHTML=L.map(h=>{const vig=h.vence&&h.vence>=hoyIso;return `<tr><td><b>${esc(h.nro)}</b></td><td>${esc(fdate(h.fecha))}</td><td>${h.cliente?esc(h.cliente):'<i style="color:#d94f12">Sin nombre · tocá Abrir para completarlo</i>'}</td><td>${esc(TNOM[h.tipo]||'')}</td><td class="r">${money(h.total)}</td><td><span class="est ${vig?'v':'x'}">${vig?'Vigente hasta '+esc(fdate(h.vence)):'Vencido'}</span></td><td><div class="ha"><button class="btn g" data-ab="${esc(h.nro)}">Abrir</button><button class="btn g" data-du="${esc(h.nro)}">Duplicar</button><button class="btn g" data-bo="${esc(h.nro)}">Borrar</button></div></td></tr>`}).join('')||(HIST.length?'<tr><td colspan="7">No hay coincidencias.</td></tr>':'');
+  const nh=HIST.filter(h=>h.hecho).length;$('hmsg').textContent=HIST.length?`${HIST.length} presupuesto${HIST.length>1?'s':''} guardado${HIST.length>1?'s':''}${nh?`, ${nh} hecho${nh>1?'s':''}`:''}. ${window.NUBE_URL?'Los ven todos los que usan el tablero.':'Por ahora se guardan solo en esta computadora.'}`:'Todavía no hay presupuestos guardados. Se guardan al descargar el PDF o con "Solo guardar".';
+  $('hb').innerHTML=L.map(h=>{const vig=h.vence&&h.vence>=hoyIso;return `<tr class="${h.hecho?'hecho':''}"><td><b>${esc(h.nro)}</b></td><td>${esc(fdate(h.fecha))}</td><td>${h.cliente?esc(h.cliente):'<i style="color:#d94f12">Sin nombre · tocá Abrir para completarlo</i>'}</td><td>${esc(TNOM[h.tipo]||'')}</td><td class="r">${money(h.total)}</td><td>${h.hecho?`<span class="est h">Hecho${h.fechaHecho?' el '+esc(fdate(h.fechaHecho)):''}</span>`:`<span class="est ${vig?'v':'x'}">${vig?'Vigente hasta '+esc(fdate(h.vence)):'Vencido'}</span>`}</td><td><label class="chk"><input type="checkbox" data-he="${esc(h.nro)}" ${h.hecho?'checked':''}>Hecho</label></td><td><div class="ha"><button class="btn g" data-ab="${esc(h.nro)}">Abrir</button><button class="btn g" data-du="${esc(h.nro)}">Duplicar</button><button class="btn g" data-bo="${esc(h.nro)}">Borrar</button></div></td></tr>`}).join('')||(HIST.length?'<tr><td colspan="8">No hay coincidencias.</td></tr>':'');
 }
 $('buscar').addEventListener('input',pintarHist);
+$('hb').addEventListener('change',async e=>{const c=e.target.closest('[data-he]');if(!c)return;const h=HIST.find(x=>x.nro===c.dataset.he);if(!h||!db)return;
+  const nv={...h,hecho:c.checked,fechaHecho:c.checked?iso(new Date()):''};c.disabled=true;
+  try{await db.collection('presupuestos').doc(h.nro.replace(/[\/.#\[\]]/g,'-')).set(nv);Object.assign(h,nv);pintarHist()}catch(err){c.checked=!c.checked;c.disabled=false;$('hmsg').textContent='No se pudo marcar ('+(err.code||'error')+'). Probá de nuevo.'}});
 $('hb').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const f=k=>HIST.find(h=>h.nro===b.dataset[k]);
   if(b.dataset.ab)cargar(f('ab'),false);
