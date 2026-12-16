@@ -485,7 +485,7 @@ header{transition:box-shadow .3s}header.sombra{box-shadow:0 6px 18px rgba(0,0,0,
         <div class="field"><label for="tipo">¿Qué querés hacer?</label>
           <select id="tipo">
             <option value="tabique">Tabique / pared divisoria</option>
-            <option value="revest">Revestimiento sobre pared existente</option>
+            <option value="revest">Revestimiento sobre pared existente (con omega)</option>
             <option value="cielo">Cielorraso de placa</option>
             <option value="pvc">Cielorraso de PVC</option>
             <option value="desm">Cielorraso desmontable 60 × 60</option>
@@ -851,16 +851,25 @@ function calc(){
   const t=$('tipo').value, E=entrada(t), a=E.a, b=E.b;
   const area=E.area, per=2*(a+b), out=[];
   const add=(q,u,n,d)=>{if(q>0)out.push({q,u,n,d})};
-  if(t==='tabique'||t==='revest'){
-    const caras=t==='tabique'?2:1, p=t==='tabique'?$('perfil').value:'35';
-    const tramos=C(b/2.6), mont=(C(a/0.4)+1)*tramos, m2p=E.neta*caras;
-    add(+m2p.toFixed(2),'m²','Total de placa a cubrir',caras===2?'Las dos caras de la pared':'Una cara');
-    add(C(m2p/2.88*1.05),'u',PLACA[$('placa').value],caras===2?'Las dos caras':'Una cara');
+  if(t==='tabique'){
+    const p=$('perfil').value;
+    const tramos=C(b/2.6), mont=(C(a/0.4)+1)*tramos, m2p=E.neta*2;
+    add(+m2p.toFixed(2),'m²','Total de placa a cubrir','Las dos caras de la pared');
+    add(C(m2p/2.88*1.05),'u',PLACA[$('placa').value],'Las dos caras');
     add(mont,'u',`Montante Barbieri ${p} (2,60 m)`,'Cada 40 cm');
     add(2*C(a/2.6),'u',`Solera Barbieri ${p} (2,60 m)`,'Piso y techo');
     add(r50(m2p*25),'u','Tornillo T2 punta aguja','Placa con perfil');
     add(r50(mont*4),'u','Tornillo T1 punta aguja','Perfil con perfil');
     add(C(2*a/0.6),'u','Tarugo 6 + tornillo Fix','Para fijar soleras');
+    add(C(m2p*0.9/32),'balde','Masilla Ancla Plus 32 kg','');
+    add(C(m2p*1.5/45),'rollo','Cinta tramada 45 m','');
+  } else if(t==='revest'){
+    const filas=C(a/0.4)+1, tramos=C(b/2.6), om=filas*tramos, m2p=E.neta;
+    add(+m2p.toFixed(2),'m²','Total de placa a cubrir','Una cara');
+    add(C(m2p/2.88*1.05),'u',PLACA[$('placa').value],'Una cara');
+    add(om,'u','Perfil omega (2,60 m)','Cada 40 cm, atornillado a la pared. No lleva montante ni solera');
+    add(C(filas*(C(b/0.6)+1)),'u','Tarugo 6 + tornillo Fix','Para fijar los omegas a la pared, cada 60 cm');
+    add(r50(m2p*25),'u','Tornillo T2 punta aguja','Placa con omega');
     add(C(m2p*0.9/32),'balde','Masilla Ancla Plus 32 kg','');
     add(C(m2p*1.5/45),'rollo','Cinta tramada 45 m','');
   } else if(t==='cielo'){
@@ -996,7 +1005,7 @@ const DIB={
 DIB.pvc=`<svg viewBox="0 0 300 170"><rect x="40" y="20" width="220" height="110" fill="#ffeee5" stroke="#1e2629" stroke-width="2"/>${Array.from({length:10},(_,i)=>`<rect x="${44+i*21.5}" y="24" width="18" height="102" fill="#fff" stroke="#fc6320" stroke-width="1"/>`).join('')}<path d="M40 144h220" stroke="#fc6320" stroke-width="2"/><path d="M40 139v10M260 139v10" stroke="#fc6320" stroke-width="2"/><text x="150" y="162" text-anchor="middle" font-family="Archivo,sans-serif" font-size="12" fill="#d94f12">LARGO: las tiras se suman una al lado de otra</text><path d="M24 20v110" stroke="#fc6320" stroke-width="2"/><path d="M19 20h10M19 130h10" stroke="#fc6320" stroke-width="2"/><text x="14" y="75" text-anchor="middle" font-family="Archivo,sans-serif" font-size="12" fill="#d94f12" transform="rotate(-90 14 75)">ANCHO = corte</text></svg>`;
 const AYUDA={
  tabique:{d:'pared',pasos:['Medí el <b>largo</b> de la pared nueva, de punta a punta, sobre el piso.','Medí el <b>alto</b>, del piso al techo.','Si son varias paredes, sumá los largos y cargá el total.','Si la pared lleva puertas o ventanas, anotalas abajo y las descontamos.']},
- revest:{d:'pared',pasos:['Medí el <b>largo</b> de la pared que querés revestir.','Medí el <b>alto</b>, del piso al techo.','Si son varias paredes, sumá los largos y cargá el total.','Contá las puertas y ventanas de esa pared para descontarlas.']},
+ revest:{d:'pared',pasos:['Medí el <b>largo</b> de la pared que querés revestir.','Medí el <b>alto</b>, del piso al techo.','Si son varias paredes, sumá los largos y cargá el total.','Contá las puertas y ventanas de esa pared para descontarlas.','Este revestimiento va con <b>perfiles omega cada 40 cm</b> atornillados a la pared: no lleva montante ni solera.']},
  wpc:{d:'pared',pasos:['Medí el <b>largo</b> de la pared que querés revestir, de punta a punta.','Medí el <b>alto</b>, del piso al techo.','Si son varias paredes, sumá los largos y cargá el total.','Contá puertas y ventanas para descontarlas.']},
  marmol:{d:'pared',pasos:['Medí el <b>largo</b> de la pared que querés revestir.','Medí el <b>alto</b>, del piso al techo.','Si es solo un sector (por ejemplo, detrás de la tele o de la cama), medí solo ese sector.','Contá puertas y ventanas para descontarlas.']},
  steel:{d:'pared',pasos:['Medí el <b>largo</b> del muro que querés levantar.','Medí el <b>alto</b> que va a tener.','Si es una habitación entera, sumá el largo de todos los muros.','Contá puertas y ventanas para descontarlas.']},
@@ -1005,7 +1014,7 @@ const AYUDA={
  desm:{d:'techo',pasos:['El cielorraso mide lo mismo que el <b>piso</b> del ambiente: medilo en el piso.','Medí el <b>largo</b> y el <b>ancho</b>, de pared a pared.','Si el ambiente tiene forma de L, dividilo en dos rectángulos.']}
 };
 const GLOSARIO=`<div class="gloss"><div><b>Metro lineal (ml):</b> solo el largo. Se usa para perfiles, molduras y perimetrales. Ej.: una pared de 4 m de largo = 4 ml.</div><div><b>Metro cuadrado (m²):</b> largo × alto (pared) o largo × ancho (techo). Se usa para placas y PVC. Ej.: 4 m × 2,60 m = 10,4 m².</div><div>No hace falta que hagas la cuenta: cargá las medidas y la calculadora lo resuelve.</div></div>`;
-const NOMBRE={tabique:'Tabique',revest:'Revestimiento sobre pared',cielo:'Cielorraso de placa',pvc:'Cielorraso de PVC',desm:'Cielorraso desmontable',steel:'Muro de steel frame',wpc:'Wall panel WPC Nogal Munich',marmol:'Revestimiento efecto símil mármol'};
+const NOMBRE={tabique:'Tabique',revest:'Revestimiento sobre pared (con omega)',cielo:'Cielorraso de placa',pvc:'Cielorraso de PVC',desm:'Cielorraso desmontable',steel:'Muro de steel frame',wpc:'Wall panel WPC Nogal Munich',marmol:'Revestimiento efecto símil mármol'};
 function update(){
   const t=$('tipo').value, ceil=['cielo','pvc','desm'].includes(t);
   $('l1').textContent=ceil?'Largo del ambiente (m)':'Largo de la pared (m)';
